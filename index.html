@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ &amp; OOP — First-Year Crash Course</title>
+<style>
+  :root{
+    --bg:#f4f6fb; --card:#ffffff; --ink:#1e2433; --muted:#5b6478;
+    --accent:#4f46e5; --accent-soft:#eef2ff; --accent-ink:#3730a3;
+    --ok:#16a34a; --ok-soft:#dcfce7; --warn:#d97706; --warn-soft:#fef3c7;
+    --bad:#dc2626; --bad-soft:#fee2e2; --line:#e3e7f0;
+    --code-bg:#0f172a; --code-ink:#e2e8f0; --radius:14px;
+    --shadow:0 1px 3px rgba(20,25,45,.08),0 8px 24px rgba(20,25,45,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.65}
+  code,pre,kbd{font-family:"SF Mono",SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace}
+
+  header.appbar{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:.75rem;padding:.65rem 1rem;box-shadow:var(--shadow)}
+  header.appbar .menu-btn{display:none;border:1px solid var(--line);background:var(--bg);border-radius:8px;
+    padding:.35rem .55rem;font-size:1.05rem;cursor:pointer}
+  header.appbar h1{font-size:clamp(.95rem,2.5vw,1.2rem);font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.appbar h1 span{color:var(--accent)}
+  .pbar-wrap{width:min(220px,30vw);flex-shrink:1}
+  .pbar-label{font-size:.7rem;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:2px}
+  .pbar{height:8px;background:#e8ebf4;border-radius:99px;overflow:hidden}
+  .pbar>div{height:100%;background:linear-gradient(90deg,#4f46e5,#8b5cf6);border-radius:99px;width:0;transition:width .4s}
+
+  .layout{display:flex;min-height:calc(100vh - 57px)}
+  nav.sidebar{width:264px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);
+    padding:1rem .75rem;position:sticky;top:57px;align-self:flex-start;max-height:calc(100vh - 57px);overflow-y:auto}
+  .navsec{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:1rem .5rem .35rem}
+  .navsec:first-child{margin-top:0}
+  nav.sidebar a{display:flex;align-items:center;gap:.5rem;color:var(--ink);text-decoration:none;
+    padding:.42rem .6rem;border-radius:9px;font-size:.88rem;margin-bottom:2px}
+  nav.sidebar a:hover{background:var(--accent-soft)}
+  nav.sidebar a.active{background:var(--accent-soft);color:var(--accent-ink);font-weight:600}
+  .dot{width:8px;height:8px;border-radius:99px;background:#cdd4e4;flex-shrink:0}
+  .dot.part{background:var(--warn)}
+  .dot.done{background:var(--ok)}
+  main.content{flex:1;padding:clamp(1rem,3vw,2.5rem);min-width:0}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:clamp(1rem,2.5vw,1.75rem);margin-bottom:1.25rem;box-shadow:var(--shadow)}
+  .crumb{font-size:.78rem;color:var(--muted);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:.35rem}
+  h2.page{font-size:clamp(1.35rem,4vw,1.9rem);margin-bottom:1rem}
+  h3.block{font-size:1.08rem;margin:1.4rem 0 .5rem;color:var(--accent-ink);display:flex;align-items:center;gap:.5rem}
+  h3.block:first-of-type{margin-top:.25rem}
+  h3.block .n{display:inline-flex;align-items:center;justify-content:center;width:1.55rem;height:1.55rem;
+    background:var(--accent-soft);color:var(--accent-ink);border-radius:8px;font-size:.8rem;flex-shrink:0}
+  p{margin:.45rem 0;color:#333b4e}
+  ul.plain{margin:.45rem 0 .45rem 1.15rem}
+  ul.plain li{margin:.28rem 0}
+  .plan-box{background:var(--accent-soft);border:1px solid #dfe3ff;border-radius:12px;padding:.85rem 1rem;margin:.75rem 0}
+  .plan-box b{color:var(--accent-ink)}
+  .plan-box ul{margin:.3rem 0 .2rem 1.15rem}
+  .plan-box li{margin:.15rem 0;font-size:.93rem}
+  pre.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:.95rem 1.1rem;
+    overflow-x:auto;font-size:.84rem;line-height:1.55;margin:.7rem 0;-webkit-overflow-scrolling:touch}
+  pre.code .cm{color:#7dd3fc}
+  pre.code .kw{color:#c4b5fd}
+  pre.code .st{color:#86efac}
+  .out{background:#f1f5f9;border-left:3px solid var(--accent);border-radius:0 10px 10px 0;
+    padding:.6rem .9rem;font-size:.84rem;margin:.5rem 0 .9rem;color:#313c52;overflow-x:auto}
+  .tag{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;
+    padding:.14rem .55rem;border-radius:99px;margin-bottom:.4rem}
+  .tag.learn{background:var(--accent-soft);color:var(--accent-ink)}
+  .tag.prac{background:#fef9c3;color:#854d0e}
+  .tag.rev{background:var(--ok-soft);color:#166534}
+  .task{display:flex;gap:.6rem;align-items:flex-start;background:#fafbff;border:1px solid var(--line);
+    border-radius:10px;padding:.6rem .75rem;margin:.45rem 0;cursor:pointer;transition:background .15s}
+  .task:hover{background:var(--accent-soft)}
+  .task input{margin-top:.3rem;width:1.05rem;height:1.05rem;accent-color:var(--accent);flex-shrink:0}
+  .task .t{font-size:.92rem}
+  .task .t small{display:block;color:var(--muted);font-size:.8rem;margin-top:.1rem}
+  .task.done .t{text-decoration:line-through;color:var(--muted)}
+  .task code{background:#eef1f8;padding:.05rem .3rem;border-radius:5px;font-size:.82rem}
+
+  .btn{display:inline-flex;align-items:center;gap:.45rem;background:var(--accent);color:#fff;border:none;
+    border-radius:10px;padding:.6rem 1.15rem;font-size:.92rem;font-weight:600;cursor:pointer;text-decoration:none;
+    transition:filter .15s}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.ghost{background:var(--card);color:var(--accent-ink);border:1.5px solid var(--accent)}
+  .btn.ok{background:var(--ok)}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .row{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1rem}
+
+  .quiz-q{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:12px;background:#fbfcff}
+  .quiz-q .qh{font-weight:600;margin-bottom:.5rem}
+  .quiz-q .qh .qn{color:var(--accent);margin-right:.35rem}
+  .opt{display:flex;gap:.55rem;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;
+    padding:.5rem .7rem;margin:.4rem 0;cursor:pointer;font-size:.92rem;transition:border-color .15s,background .15s}
+  .opt:hover{border-color:var(--accent)}
+  .opt input{margin-top:.22rem;accent-color:var(--accent);flex-shrink:0}
+  .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.locked{pointer-events:none}
+  .expl{font-size:.85rem;background:var(--accent-soft);border-radius:9px;padding:.55rem .75rem;margin-top:.6rem;display:none}
+  .expl.show{display:block}
+  .score-box{font-weight:700;padding:.8rem 1rem;border-radius:12px;margin-top:1rem;display:none}
+  .score-box.show{display:block}
+  .score-box.pass{background:var(--ok-soft);color:#14532d}
+  .score-box.fail{background:var(--bad-soft);color:#7f1d1d}
+
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.9rem 1rem;box-shadow:var(--shadow)}
+  .stat .v{font-size:1.45rem;font-weight:800;color:var(--accent-ink)}
+  .stat .l{font-size:.78rem;color:var(--muted)}
+  .weekrow{display:flex;align-items:center;gap:.75rem;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:.85rem 1rem;margin:.55rem 0;cursor:pointer;box-shadow:var(--shadow)}
+  .weekrow:hover{border-color:var(--accent)}
+  .weekrow .wnum{width:2.3rem;height:2.3rem;border-radius:10px;background:var(--accent-soft);color:var(--accent-ink);
+    display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0}
+  .weekrow .wi{flex:1;min-width:0}
+  .weekrow .wi b{display:block;font-size:.95rem}
+  .weekrow .wi span{font-size:.8rem;color:var(--muted)}
+  .weekrow .wpct{font-size:.8rem;font-weight:700;color:var(--accent-ink);white-space:nowrap}
+  .mini-track{height:6px;background:#e8ebf4;border-radius:99px;overflow:hidden;margin-top:.35rem}
+  .mini-track>div{height:100%;background:var(--ok)}
+
+  table.ref{width:100%;border-collapse:collapse;font-size:.86rem;margin:.6rem 0}
+  table.ref th{background:var(--accent-soft);color:var(--accent-ink);text-align:left;padding:.5rem .65rem;font-size:.8rem}
+  table.ref td{border:1px solid var(--line);padding:.45rem .65rem;vertical-align:top}
+  table.ref td code, table.ref td pre{font-size:.8rem}
+  table.ref pre{background:var(--code-bg);color:var(--code-ink);border-radius:8px;padding:.5rem .7rem;margin:0;overflow-x:auto}
+  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .chip{display:inline-block;background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;
+    padding:.15rem .7rem;font-size:.78rem;font-weight:600;margin:.15rem .2rem .15rem 0}
+  .mistake{border-left:4px solid var(--bad);background:#fff7f7;border-radius:0 12px 12px 0;padding:.9rem 1.1rem;margin:.8rem 0}
+  .mistake h4{color:#991b1b;font-size:.98rem;margin-bottom:.35rem}
+  .fix{border-left:4px solid var(--ok);background:#f6fdf8;border-radius:0 12px 12px 0;padding:.9rem 1.1rem;margin:.8rem 0}
+  .fix h4{color:#14532d;font-size:.98rem;margin-bottom:.35rem}
+  .navbtns{display:flex;justify-content:space-between;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+  .navbtns .btn{max-width:48%}
+
+  .overlay{display:none;position:fixed;inset:0;background:rgba(15,20,35,.45);z-index:40}
+  .overlay.show{display:block}
+  .done-note{background:var(--ok-soft);color:#14532d;border-radius:12px;padding:.75rem 1rem;font-size:.92rem;font-weight:600;margin-top:1rem;display:none}
+  .done-note.show{display:block}
+  footer.note{font-size:.75rem;color:var(--muted);text-align:center;padding:1.5rem 1rem 2rem}
+
+  @media (max-width:860px){
+    header.appbar .menu-btn{display:inline-block}
+    nav.sidebar{position:fixed;left:0;top:57px;bottom:0;z-index:45;transform:translateX(-105%);
+      transition:transform .25s ease;box-shadow:var(--shadow);width:270px}
+    nav.sidebar.open{transform:translateX(0)}
+    .pbar-wrap{width:min(120px,26vw)}
+  }
+</style>
+</head>
+<body>
+<header class="appbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Toggle menu">☰</button>
+  <h1>C<span>++</span> &amp; OOP · First-Year Crash Course</h1>
+  <div class="pbar-wrap">
+    <div class="pbar-label"><span>Progress</span><b id="pbarPct">0%</b></div>
+    <div class="pbar"><div id="pbarFill"></div></div>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<div class="layout">
+  <nav class="sidebar" id="sidebar">
+    <div class="navsec">Overview</div>
+    <a href="#/home" data-nav="home">🏠 Dashboard</a>
+    <div class="navsec" id="navWeeks"></div>
+    <div class="navsec">Reference</div>
+    <a href="#/cheat" data-nav="cheat">📄 Cheat Sheet</a>
+    <a href="#/mistakes" data-nav="mistakes">⚠️ Common Mistakes</a>
+  </nav>
+  <main class="content" id="main"></main>
+</div>
+<footer class="note">Your progress is saved automatically in this browser. 4-week plan · 20 sessions · built for absolute beginners.</footer>
+
+<script>
+"use strict";
+/* ===================== SESSION DATA ===================== */
+const SESSIONS = [
+/* ================= WEEK 1 ================= */
+{id:1, week:1, title:"Your First C++ Program",
+ plan:{learn:"what C++ is, how a program is built and run, and writing your first lines with cout",
+   revise:"nothing yet — you are at the very start",
+   revision:"You have no past sessions yet. Before the quiz, re-read every code line of this session aloud and explain to yourself why each one is there. That self-explanation habit is your first study tool."},
+ concepts:[
+ {h:"What is C++ and how does a program run?", body:`<p>C++ is a <b>compiled language</b>: you write source code (a <code>.cpp</code> file), a program called a <b>compiler</b> translates it into machine code, and only then can the computer run it. This is different from languages like Python that run line by line. C++ matters for your degree because operating systems, game engines and most large software are built with it — and because Object-Oriented Programming (OOP), which you will meet in Week 3, was born here.</p>
+<p>With the free compiler <code>g++</code>, turning code into a running program is one command:</p>
+<pre class="code">g++ hello.cpp -o hello
+./hello</pre>
+<p>The first line compiles, the second runs. If the compiler prints errors, nothing runs — C++ is strict, and that strictness is a feature: it catches mistakes before your users do.</p>`},
+ {h:"Hello, World — line by line", body:`<p>Here is the smallest useful C++ program. Every program you write this month starts with this skeleton:</p>
+<pre class="code">#include &lt;iostream&gt;      <span class="cm">// gives access to input/output tools</span>
+using namespace std;      <span class="cm">// so we write cout, not std::cout</span>
+
+int main() {              <span class="cm">// every program starts at main</span>
+    cout &lt;&lt; "Hello, World!" &lt;&lt; endl;   <span class="cm">// print text, then a newline</span>
+    return 0;             <span class="cm">// 0 = "finished successfully"</span>
+}</pre>
+<div class="out">Hello, World!</div>
+<p>Four things to memorise now: <code>#include &lt;iostream&gt;</code> must be at the top; execution always begins inside <code>main()</code>; <code>cout &lt;&lt;</code> pushes things to the screen (and you can chain it: <code>cout &lt;&lt; a &lt;&lt; b</code>); and every statement ends with a <b>semicolon</b>. Comments are <code>// one line</code> or <code>/* many lines */</code> and are ignored by the compiler — use them to explain <em>why</em>, not <em>what</em>.</p>
+<p>Prefer <code>"\n"</code> over <code>endl</code> inside loops later in the course; both start a new line, but <code>endl</code> also flushes the output, which is slower.</p>`}
+ ],
+ practice:[
+ `Set up your toolchain: install g++ (or use an online compiler like Programiz or OnlineGDB), then type, compile and run the Hello World program. <small>Command: <code>g++ hello.cpp -o hello &amp;&amp; ./hello</code></small>`,
+ `Extend it: print your name on line 1, your course on line 2, and <code>7 * 6</code> on line 3 — all from one chained <code>cout</code> statement. <small>Expected output: 3 lines, last one is 42.</small>`,
+ `Break it on purpose: delete one semicolon, compile, read the <em>first</em> error message carefully, then restore it. <small>Goal: learn that the first error is the most truthful one.</small>`
+ ],
+ quiz:[
+ {q:"Where does every C++ program begin execution?", opts:["In the first #include","Inside main()","At the first cout","At the return statement"], a:1, exp:"Execution always starts at main() — everything else is called from there (directly or indirectly)."},
+ {q:"What does #include <iostream> do?", opts:["Defines the main function","Imports the console input/output library","Prints text to the screen","Marks the end of the program"], a:1, exp:"#include pastes in declarations so you can use cout and cin. Without it, the compiler rejects 'cout' as an unknown name."},
+ {q:"Which line correctly prints two items?", opts:["cout >> x >> y;","print(x, y);","cout << x << y;","cout.print(x, y);"], a:2, exp:"cout uses the << (insertion) operator, chained left to right. >> is used for input (cin)."},
+ {q:"What does 'return 0;' in main mean?", opts:["The program failed","It deletes all variables","The program finished successfully","It returns to the top of main"], a:2, exp:"By convention 0 signals success to the operating system; non-zero values signal errors."}
+ ]
+},
+{id:2, week:1, title:"Variables & Data Types",
+ plan:{learn:"declaring variables, the core types (int, double, char, bool, string) and safe type conversions",
+   revise:"the Hello World skeleton and how cout chaining works (Session 1)",
+   revision:"Rewrite Session 1's Hello World from memory <em>before</em> starting today's tasks — no peeking. If you could not, re-read Session 1 for five minutes first. This is the spacing technique you will use all month."},
+ concepts:[
+ {h:"Variables are labelled boxes", body:`<p>A <b>variable</b> is a named piece of memory. Declaring one tells the compiler its <b>type</b> — how much memory to reserve and what operations make sense — and its <b>name</b>, which you use to refer to it:</p>
+<pre class="code">int age = 18;            <span class="cm">// whole numbers</span>
+double gpa = 8.7;        <span class="cm">// real (decimal) numbers</span>
+char grade = 'A';        <span class="cm">// ONE character, single quotes</span>
+bool passed = true;      <span class="cm">// true or false</span>
+string name = "Aisha";   <span class="cm">// text, double quotes (needs #include &lt;string&gt;)</span>
+cout &lt;&lt; name &lt;&lt; " is " &lt;&lt; age &lt;&lt; " years old";</pre>
+<div class="out">Aisha is 18 years old</div>
+<p>Rules that cost marks: a declaration is <code>type name;</code>, a name cannot start with a digit or contain spaces, and an <b>uninitialised variable contains garbage</b> — always write <code>int sum = 0;</code>, never <code>int sum;</code>. The keyword <code>const</code> locks a value: <code>const double PI = 3.14159;</code> cannot be changed afterwards, and the compiler enforces it.</p>`},
+ {h:"Reading input and converting types", body:`<p><code>cin</code> is cout's twin: the <b>extraction</b> operator <code>&gt;&gt;</code> pulls a value from the keyboard into a variable:</p>
+<pre class="code">int year;
+cout &lt;&lt; "Which year are you in? ";
+cin &gt;&gt; year;
+cout &lt;&lt; "Year " &lt;&lt; year &lt;&lt; endl;</pre>
+<p>Types convert automatically when it is safe (<code>int</code> → <code>double</code>), but the dangerous direction loses information: <code>double d = 3.9; int i = d;</code> gives <code>i == 3</code> (chopped, not rounded). For clean, intentional conversions use the modern cast:</p>
+<pre class="code">double half = static_cast&lt;double&gt;(5) / 2;   <span class="cm">// 2.5, not 2!</span></pre>
+<p>The operator <code>sizeof(type)</code> reports how many bytes a type uses — typically 4 for <code>int</code>, 8 for <code>double</code>, 1 for <code>char</code>. Exact sizes vary by machine; the habit of checking with sizeof is what matters.</p>`}
+ ],
+ practice:[
+ `Write a program with variables for your name, age and favourite subject (string, int, string), read age from the keyboard with cin, then print one sentence using all three. <small>Test with a made-up age like 19.</small>`,
+ `Area calculator: read a rectangle's length and width as doubles, print its area and perimeter. <small>Input 4.5 and 2 → area 9, perimeter 13.</small>`,
+ `Print a sizeof table for int, double, char, bool and string, then research why each type's size is what it is. <small>Bonus: what is the largest int your machine stores? Search "INT_MAX".</small>`
+ ],
+ quiz:[
+ {q:"Which declaration stores a student's exact mark like 87.5?", opts:["int mark;","double mark;","char mark;","bool mark;"], a:1, exp:"int holds only whole numbers; double stores decimals. char holds one character, bool only true/false."},
+ {q:"What does an uninitialised int (int x;) contain?", opts:["0","A random garbage value","NULL","It causes a compile error"], a:1, exp:"Local variables are not zeroed automatically — their memory holds whatever was there before. Always initialise: int x = 0;"},
+ {q:"What is the value of 7 / 2 in C++?", opts:["3.5","3","4","0"], a:1, exp:"int / int is integer division — the fraction is discarded. Use 7.0 / 2 or static_cast<double>(7)/2 to get 3.5."},
+ {q:"Which statement about const is TRUE?", opts:["const variables can be changed once","const variables cannot be modified after initialisation","const is only for numbers","const variables use no memory"], a:1, exp:"const fixes a value for its whole lifetime; any attempt to assign to it is a compile-time error."}
+ ]
+},
+{id:3, week:1, title:"Operators & Expressions",
+ plan:{learn:"arithmetic operators, precedence, integer division traps, comparisons and logical operators",
+   revise:"variable types and integer vs double behaviour (Session 2)",
+   revision:"Close your notes and answer aloud: which type stores decimals? What does an uninitialised variable contain? What is sizeof? These Session 2 facts are used in every remaining session."},
+ concepts:[
+ {h:"Arithmetic operators and the precedence ladder", body:`<p>C++ gives you <code>+ - * / %</code> (and <code>%</code> is the <b>remainder</b> operator, not percent). Expressions follow mathematical precedence: <code>* / %</code> before <code>+ -</code>, and parentheses override everything — when in doubt, add parentheses:</p>
+<pre class="code">cout &lt;&lt; 2 + 3 * 4;      <span class="cm">// 14, not 20 — * runs first</span>
+cout &lt;&lt; (2 + 3) * 4;    <span class="cm">// 20</span>
+cout &lt;&lt; 17 % 5;         <span class="cm">// 2 — remainder after 17 / 5</span></pre>
+<p>The classic trap remains <b>integer division</b>: <code>7 / 2</code> is <code>3</code> because both operands are ints. Make either operand a double (<code>7 / 2.0</code>) or cast, as you learned yesterday. Compound assignment is the idiomatic shorthand: <code>x += 5</code> means <code>x = x + 5</code>, and likewise <code>-= *= /= %=</code>. The increment operators <code>x++</code> and <code>--x</code> add/subtract 1.</p>`},
+ {h:"Comparisons and logic", body:`<p>Comparisons produce a <code>bool</code>: <code>== != &lt; &gt; &lt;= &gt;=</code>. The single most common beginner bug is writing <code>=</code> (assignment) where <code>==</code> (comparison) was intended — <code>if (x = 5)</code> assigns and is always true. Combine conditions with <code>&amp;&amp;</code> (AND — both must hold), <code>||</code> (OR — at least one) and <code>!</code> (NOT):</p>
+<pre class="code">int age = 20;
+bool student = true;
+bool canGetDiscount = (age &lt;= 25) &amp;&amp; student;   <span class="cm">// true</span>
+bool weekend = false;
+bool freeDay = weekend || student;              <span class="cm">// true</span>
+cout &lt;&lt; canGetDiscount &lt;&lt; " " &lt;&lt; freeDay;</pre>
+<div class="out">1 1</div>
+<p>Note that printing a bool shows <code>1</code>/<code>0</code> by default; <code>cout &lt;&lt; boolalpha;</code> switches to <code>true</code>/<code>false</code>. Also remember <code>%</code> works only with integers — <code>7.5 % 2</code> does not compile; use <code>fmod</code> from <code>&lt;cmath&gt;</code> for doubles.</p>`}
+ ],
+ practice:[
+ `Seconds converter: read a total number of seconds (e.g. 3945), print it as hours, minutes and seconds: 1 h 5 min 45 s. <small>Hint: / and % by 60, twice.</small>`,
+ `Bill splitter: read a restaurant bill (double) and number of friends (int), print each person's share to 2 decimals. <small>Watch the integer-division trap; use setprecision from &lt;iomanip&gt;.</small>`,
+ `Write one boolean expression, without any if, that is true when a year is a leap year: divisible by 4 but not 100, unless also by 400. Test with 2024 (true) and 1900 (false). <small>Hint: % with &amp;&amp; / ||.</small>`
+ ],
+ quiz:[
+ {q:"What is the output of: cout << 10 % 3;", opts:["3","1","0","3.33"], a:1, exp:"% gives the remainder: 10 divided by 3 is 3 with remainder 1."},
+ {q:"Which value is NOT a valid result of 'cout << 7 / 2 * 2;'?", opts:["6","0","8","Depends on precedence"], a:2, exp:"Left to right among equal precedence: 7/2 = 3, then 3*2 = 6. '8' would need 7.0/2."} ,
+ {q:"Which expression tests 'x is between 1 and 10 (inclusive)'?", opts:["1 < x < 10","x > 1 &amp;&amp; x < 10","x > 1 || x < 10","1 >= x >= 10"], a:1, exp:"The chained form compiles but means (1<x)<10 — true almost always. You must join both comparisons with &&."},
+ {q:"After 'int x = 5; x += x++ + 2;' what is x? (And the real lesson?)", opts:["12","7","13","Undefined behaviour"], a:3, exp:"Modifying x twice between two sequence points is undefined — avoid such code entirely; write clear expressions instead."}
+ ]
+},
+{id:4, week:1, title:"Making Decisions — if / else / switch",
+ plan:{learn:"branching with if-else if-else, nesting, the switch statement and the ternary operator",
+   revise:"comparison and logical operators from Session 3 — they drive every condition today",
+   revision:"Write from memory the truth rules for && (both true) and || (either true), then rewrite your leap-year expression from Session 3 without looking. Branching conditions are just those operators at work."},
+ concepts:[
+ {h:"if / else if / else", body:`<p>Programs become useful when they <em>react</em>. The <code>if</code> statement runs a block only when a condition is true; <code>else if</code> chains alternatives; <code>else</code> is the fallback:</p>
+<pre class="code">int marks;
+cin &gt;&gt; marks;
+
+if (marks &gt;= 90) {
+    cout &lt;&lt; "Grade A";
+} else if (marks &gt;= 75) {
+    cout &lt;&lt; "Grade B";
+} else if (marks &gt;= 60) {
+    cout &lt;&lt; "Grade C";
+} else {
+    cout &lt;&lt; "Try again";
+}</pre>
+<p>Conditions are checked top to bottom and the <b>first true branch wins</b> — the rest are skipped. Braces around each block are optional for single statements, but always write them: examiners like them, and they prevent bugs when you later add lines. Beware the dangling-semicolon bug <code>if (x &gt; 5);</code> — that empty statement makes the if do nothing.</p>`},
+ {h:"switch and the ternary operator", body:`<p>When comparing one integer or char variable against several exact values, <code>switch</code> is cleaner. Every <code>case</code> must end in <code>break</code> — without it, execution <b>falls through</b> into the next case, a classic exam question:</p>
+<pre class="code">char op; double a, b;
+cin &gt;&gt; a &gt;&gt; op &gt;&gt; b;
+switch (op) {
+    case '+': cout &lt;&lt; a + b; break;
+    case '-': cout &lt;&lt; a - b; break;
+    case '*': cout &lt;&lt; a * b; break;
+    case '/':
+        if (b != 0) cout &lt;&lt; a / b;
+        else        cout &lt;&lt; "Cannot divide by 0";
+        break;
+    default: cout &lt;&lt; "Unknown operator";
+}</pre>
+<p>For a tiny either-or value, the <b>ternary operator</b> fits in one line: <code>string s = (marks &gt;= 40) ? "Pass" : "Fail";</code>. Read it as "condition ? valueIfTrue : valueIfFalse". Use it for simple choices only — nested ternaries are unreadable.</p>`}
+ ],
+ practice:[
+ `Write the four-function calculator shown above, run it with 8 * 7, 9 / 0 and 5 ? 3, and verify all three behaviours (56, error message, unknown operator). <small>Test the edge case — that is the point.</small>`,
+ `Grade calculator: read marks 0–100 and print A/B/C/F using if-else if, then re-implement Pass/Fail printing using the ternary operator. <small>Verify boundary values: exactly 90, exactly 60.</small>`,
+ `Number-to-day: read an integer 1–7 and print the weekday name with a switch; print "Invalid day" for anything else, including 0 and 8. <small>Deliberately remove one break and observe fall-through.</small>`
+ ],
+ quiz:[
+ {q:"In an if / else if chain, how many blocks run?", opts:["All whose conditions are true","Only the first whose condition is true","All blocks","None if any condition is false"], a:1, exp:"The chain is checked top-down and stops at the first true condition; the rest are skipped."},
+ {q:"What happens if a case in a switch has no break?", opts:["A compile error","Execution falls through into the next case","That case is skipped","The program crashes"], a:1, exp:"Without break, control continues into the following case's statements — usually a bug, occasionally a useful trick."},
+ {q:"Which switch is invalid?", opts:["switch (grade) with case 'A':","switch (day) with case 3:","switch (name) with case \"Ali\": (a string)","All are invalid"], a:2, exp:"switch works on integral types and char/enum, not on std::string or doubles. Use if-else chains there."},
+ {q:"What does the ternary expression (n % 2 == 0) ? 'even' : 'odd' store when n is 9?", opts:["even","odd","9","nothing — compile error"], a:1, exp:"9 % 2 is 1, so the condition is false and the ternary picks the second value: 'odd'."}
+ ]
+},
+{id:5, week:1, title:"Loops — for, while, do-while",
+ plan:{learn:"repeating work with the three loop styles, break and continue, and combining loops with branches",
+   revise:"conditions and operators (Session 3–4) — every loop condition uses them",
+   revision:"Week 1 review: on paper, write from memory (1) a variable declaration for each core type, (2) the if/else grade ladder, (3) one && and one || expression. Check yourself against Sessions 2–4 before taking the quiz. This is your first weekly consolidation — do not skip it."},
+ concepts:[
+ {h:"The three loops", body:`<p>Loops repeat a block while a condition holds. The <code>for</code> loop is best when you know how many times; <code>while</code> when you do not; <code>do-while</code> when the body must run at least once:</p>
+<pre class="code"><span class="kw">for</span> (int i = 1; i &lt;= 5; i++) {       <span class="cm">// init; condition; update</span>
+    cout &lt;&lt; i * 7 &lt;&lt; " ";
+}   <span class="cm">// 7 14 21 28 35</span>
+
+int n = 1;
+<span class="kw">while</span> (n &lt; 100) { n = n * 3; }      <span class="cm">// stops when n >= 100</span>
+
+<span class="kw">do</span> { cin &gt;&gt; n; } <span class="kw">while</span> (n &lt; 0);   <span class="cm">// asks again while input is negative</span></pre>
+<p>The for's three slots run in this order: initialisation once → condition → body → update → condition → … The most common loop bug is the <b>off-by-one</b> error: for 5 iterations use <code>i &lt; 5</code> with <code>i</code> starting at 0 (valid indexes 0–4), or <code>i &lt;= 5</code> starting at 1 — pick one convention and stay consistent.</p>`},
+ {h:"break, continue and nesting", body:`<p><code>break</code> exits the loop immediately; <code>continue</code> skips to the next iteration. Loops nest: an inner loop runs fully for every single step of the outer loop:</p>
+<pre class="code"><span class="kw">for</span> (int r = 1; r &lt;= 3; r++) {
+    <span class="kw">for</span> (int c = 1; c &lt;= 3; c++) {
+        cout &lt;&lt; r * c &lt;&lt; "\t";
+    }
+    cout &lt;&lt; "\n";     <span class="cm">// one row done, next line</span>
+}</pre>
+<div class="out">1   2   3
+2   4   6
+3   6   9</div>
+<p>A while loop whose condition never becomes false is an <b>infinite loop</b> — if a program hangs, press Ctrl+C. Guard against it by making sure something inside the body moves the condition toward false. Combined with branches from yesterday, you can now build real logic: menus that repeat until the user quits, input validation, searching, anything repetitive.</p>`}
+ ],
+ practice:[
+ `Multiplication table: read a number n, print its full table 1–10 in the form "7 x 3 = 21" using one for loop. <small>Then rebuild it with a while loop to feel the difference.</small>`,
+ `Sentinel sum: keep reading integers until the user types 0, then print the count, the total and the average (double). <small>Classic while-loop exercise; watch integer division on the average.</small>`,
+ `Mini-project — number guessing game: pick a secret 1–100, loop until the player guesses it, printing "higher"/"lower" hints, and count the attempts. <small>Uses variables, input, branches and a loop — all of Week 1. rand() % 100 + 1 gives the secret.</small>`
+ ],
+ quiz:[
+ {q:"How many times does 'for (int i = 0; i < 4; i++)' run its body?", opts:["3","4","5","Infinite"], a:1, exp:"i takes 0, 1, 2, 3 — four iterations. i < 4 excludes 4 itself."},
+ {q:"Which loop always executes its body at least once?", opts:["for","while","do-while","All of them"], a:2, exp:"do-while tests the condition after the body, so the body always runs once before the check."},
+ {q:"What does 'continue' do inside a loop?", opts:["Exits the loop entirely","Skips the rest of this iteration and jumps to the next one","Restarts the program","Nothing"], a:1, exp:"continue jumps to the next iteration (re-checking the condition); break is the one that exits the loop entirely."},
+ {q:"What is the output of: for (int i = 0; i < 3; ++i) if (i == 1) continue; else cout << i;", opts:["012","02","1","Nothing"], a:1, exp:"When i is 1, continue skips the printing; 0 and 2 print: '02'."}
+ ]
+},
+/* ================= WEEK 2 ================= */
+{id:6, week:2, title:"Functions",
+ plan:{learn:"defining and calling functions, parameters, return values, prototypes and pass-by-value vs pass-by-reference",
+   revise:"loops from Session 5 — functions will wrap your loops into reusable pieces",
+   revision:"Without looking, write a for loop that prints 5, then a while loop that doubles a number until it passes 100 (Session 5). Loops live inside almost every function you will write from now on."},
+ concepts:[
+ {h:"Why functions and how to write them", body:`<p>A <b>function</b> is a named, reusable block — write logic once, call it many times. A function has a <b>return type</b> (what it gives back), a <b>name</b>, a <b>parameter list</b> (what it takes in) and a body:</p>
+<pre class="code"><span class="cm">// definition — appears before main, or declare a prototype first</span>
+double bmi(double kg, double cm) {
+    double m = cm / 100.0;          <span class="cm">// local variable</span>
+    return kg / (m * m);
+}
+
+int main() {
+    cout &lt;&lt; bmi(70, 175);           <span class="cm">// call: arguments plug into parameters</span>
+    cout &lt;&lt; bmi(55, 160);
+}</pre>
+<div class="out">22.86 21.48</div>
+<p><code>return</code> ends the function immediately and hands back the value. A function that returns nothing uses <code>void</code>. If a function is defined <em>after</em> <code>main</code>, declare its <b>prototype</b> above main: <code>double bmi(double, double);</code> — parameter names may be omitted there. Small frequently-used functions may be marked <code>inline</code> as a performance hint.</p>`},
+ {h:"Pass by value vs pass by reference", body:`<p>By default C++ copies arguments (<b>pass by value</b>) — changes inside the function do <em>not</em> affect the caller's variable. To let a function modify the caller's data, or to avoid copying something big, pass a <b>reference</b> (an alias marked <code>&amp;</code>):</p>
+<pre class="code">void swapByValue(int a, int b) { int t = a; a = b; b = t; }  <span class="cm">// no effect!</span>
+void swapByRef(int&amp; a, int&amp; b) { int t = a; a = b; b = t; }  <span class="cm">// works</span>
+
+int x = 3, y = 9;
+swapByValue(x, y);  cout &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; endl;   <span class="cm">// 3 9</span>
+swapByRef(x, y);    cout &lt;&lt; x &lt;&lt; " " &lt;&lt; y &lt;&lt; endl;   <span class="cm">// 9 3</span></pre>
+<p>For read-only big data, the professional idiom is <code>const string&amp; s</code> — no copy and no accidental modification. Also useful: <b>default arguments</b> — <code>void line(int n = 20)</code> can be called as <code>line()</code> or <code>line(5)</code>. Write the default once, in the declaration only.</p>`}
+ ],
+ practice:[
+ `Write three functions — add(double, double), isEven(int) returning bool, and printLine(int n = 20) — and call all three from main, including printLine() with no argument. <small>Verify isEven with 0, 1 and 42.</small>`,
+ `Write void sort3(int&amp; a, int&amp; b, int&amp; c) that rearranges the caller's variables into ascending order. <small>Test with (3, 1, 2) — only pass-by-reference can do this.</small>`,
+ `Factorial and prime: write int factorial(int) and bool isPrime(int), then use both from a loop that prints all primes below 50 with their factorials where sensible. <small>Test factorial(0) == 1, isPrime(1) == false.</small>`
+ ],
+ quiz:[
+ {q:"What must a function whose return type is int do on every path?", opts:["Print something","Return an integer","Use exactly one parameter","Be defined inside main"], a:1, exp:"Every path through a non-void function must hit a return statement with the right type; otherwise behaviour is undefined."},
+ {q:"After 'void f(int x) { x = 99; }' and calling f(a), what is a?", opts:["99","Unchanged","0","A compile error"], a:1, exp:"Pass by value copies a into x; the copy is changed, the original is not."},
+ {q:"What does the & in 'void f(int& x)' mean?", opts:["x is a copy of the argument","x is an address to print","x is a reference (alias) to the caller's variable","The function returns x"], a:2, exp:"A reference parameter binds directly to the caller's variable, so assignments to x affect the caller."},
+ {q:"Given 'void greet(string name = \"friend\")', which call is INVALID?", opts:["greet()","greet(\"Ali\")","greet(name)","Both greet() and greet(\"Ali\")"], a:2, exp:"greet() uses the default 'friend', greet(\"Ali\") overrides it; greet(name) fails only because 'name' is undefined in this snippet — the valid forms are the first two."}
+ ]
+},
+{id:7, week:2, title:"Arrays",
+ plan:{learn:"storing many values in one name, looping over arrays, passing arrays to functions and 2-D arrays",
+   revise:"for loops (Session 5) — arrays and for loops are inseparable",
+   revision:"Write from memory: a for loop over indexes 0..4, and a function prototype for swap(int&amp;, int&amp;) from Session 6. Both are used in today's array tasks."},
+ concepts:[
+ {h:"Many values, one name", body:`<p>An <b>array</b> stores a fixed number of values of the same type side by side in memory, accessed by <b>index</b>. Indexes start at <b>0</b> — an array of size 5 has indexes 0–4:</p>
+<pre class="code">int marks[5] = {88, 92, 79, 85, 90};   <span class="cm">// size fixed at compile time</span>
+marks[2] = 81;                          <span class="cm">// write one element</span>
+cout &lt;&lt; marks[0];                       <span class="cm">// read one element (88)</span>
+
+<span class="kw">for</span> (int i = 0; i &lt; 5; i++)             <span class="cm">// 0..4 — always 'i < size'</span>
+    cout &lt;&lt; marks[i] &lt;&lt; " ";             <span class="cm">// the habit 'i < size' generalises safely</span></pre>
+<p>Reading <code>marks[5]</code> is <b>out of bounds</b> — it compiles but reads whatever sits in memory next (undefined behaviour). There is no automatic bounds check; the discipline is yours. Unlisted elements become 0: <code>int a[100] = {};</code> gives a clean all-zero array.</p>`},
+ {h:"Arrays + functions + two dimensions", body:`<p>Arrays pass to functions as a pointer to their first element — the function does <em>not</em> know the length, so pass it as a second parameter. This pattern appears in every exam:</p>
+<pre class="code">double average(const int a[], int n) {
+    int sum = 0;
+    <span class="kw">for</span> (int i = 0; i &lt; n; i++) sum += a[i];
+    <span class="kw">return</span> static_cast&lt;double&gt;(sum) / n;
+}</pre>
+<p>A 2-D array is a table: <code>int grid[3][4];</code> — 3 rows, 4 columns, indexed <code>grid[row][col]</code>. Loop it with a nested for loop (Session 5): outer loop over rows, inner over columns. Key exam fact: an array's name alone decays to the address of its first element — <code>marks</code> behaves like <code>&amp;marks[0]</code>. That is the bridge to pointers, two sessions from now.</p>`}
+ ],
+ practice:[
+ `Read n then n marks into an array; print the highest, the lowest and the average (2 decimals). <small>Test with n = 6 and marks that include the extremes at both ends.</small>`,
+ `Linear search: read a target mark, print its index (first match) or "not found". <small>Test the value at index 0, the last index, and a missing value.</small>`,
+ `2-D table: fill a 3×3 grid by reading 9 values, then print the sum of each row and each column, and the diagonal sum. <small>Nested loops + grid[r][c] indexing practice.</small>`
+ ],
+ quiz:[
+ {q:"Valid indexes for 'int a[10];' are:", opts:["1 to 10","0 to 10","0 to 9","1 to 9"], a:2, exp:"C++ arrays are zero-based: size 10 → indexes 0..9. a[10] is out of bounds."},
+ {q:"What does 'int a[100] = {};' do?", opts:["Compile error","Sets every element to 0","Creates 100 copies of nothing","Creates an array of size 0"], a:1, exp:"Aggregate initialisation with an empty list zero-fills all elements."},
+ {q:"Why pass the length alongside an array to a function?", opts:["The compiler requires it","Arrays decay to a pointer; the size information is lost","It makes the array faster","To copy the array"], a:1, exp:"An array parameter is really a pointer to element 0, so sizeof tricks fail inside the function; the length must travel as a separate parameter."},
+ {q:"For 'int grid[3][4];' which accesses the last element?", opts:["grid[3][4]","grid[4][3]","grid[2][3]","grid[3, 4]"], a:2, exp:"3 rows (0..2) × 4 columns (0..3): the last cell is grid[2][3]."}
+ ]
+},
+{id:8, week:2, title:"Strings",
+ plan:{learn:"std::string operations, character handling, and how C-strings compare",
+   revise:"arrays (Session 7) — a string is a managed sequence of characters",
+   revision:"Re-explain to yourself why arrays lose their length when passed to a function, and the 0-based index rule. Then take today's quiz."},
+ concepts:[
+ {h:"std::string — text without pain", body:`<p>The modern C++ type for text is <code>std::string</code> (from <code>&lt;string&gt;</code>). It grows and shrinks automatically and supports natural operations:</p>
+<pre class="code">string first = "Aisha", last = "Khan";
+string full = first + " " + last;    <span class="cm">// concatenation</span>
+
+cout &lt;&lt; full.length();                <span class="cm">// 10 — number of characters</span>
+cout &lt;&lt; full[0];                      <span class="cm">// 'A' — index like an array</span>
+cout &lt;&lt; full.substr(0, 5);           <span class="cm">// "Aisha" — start, count</span>
+cout &lt;&lt; full.find("Khan");           <span class="cm">// 6 — index of first match</span>
+cout &lt;&lt; full.replace(0, 5, "Sara");   <span class="cm">// "Sara Khan"</span></pre>
+<p>Comparison is friendly: <code>s1 == s2</code> compares the <em>text</em> (unlike C-strings), and <code>&lt;</code> orders alphabetically. To read a single word use <code>cin &gt;&gt; s</code>; to read a whole line including spaces use <code>getline(cin, s)</code> — the classic exam trap: <code>cin &gt;&gt; x</code> leaves the newline in the buffer, so a following <code>getline</code> reads an empty line; fix it with <code>cin.ignore()</code>.</p>`},
+ {h:"Characters and loops over text", body:`<p>A <code>char</code> is a small integer, so character maths works — <code>'a' + 1</code> is <code>'b'</code> and <code>ch - 'a'</code> gives a letter's position in the alphabet. Loop over a string by index:</p>
+<pre class="code">string s = "Hello, World";
+int vowels = 0;
+<span class="kw">for</span> (int i = 0; i &lt; (int)s.length(); i++) {
+    char c = s[i];
+    <span class="kw">if</span> (c=='a' || c=='e' || c=='i' || c=='o' || c=='u') vowels++;
+}
+cout &lt;&lt; vowels;   <span class="cm">// 3 (e, o, o) — case matters!</span></pre>
+<p>Useful tools from <code>&lt;cctype&gt;</code>: <code>tolower(ch)</code>, <code>toupper(ch)</code>, <code>isdigit(ch)</code>, <code>isalpha(ch)</code>. The C-legacy form <code>char text[] = "hi";</code> still appears in old code and exams: it is a fixed char array ending in the invisible <code>'\0'</code> terminator, compared with <code>strcmp</code>, not <code>==</code>. Prefer <code>std::string</code> in your own code.</p>`}
+ ],
+ practice:[
+ `Read a full name with getline, print it in ALL CAPS and all lowercase, its length, and its initials (first letter of every word). <small>Test with "Ada Lovelace" → "A.L."</small>`,
+ `Palindrome checker: read one word, print whether it reads the same backwards (compare s[i] with s[len-1-i]). <small>Test "level" (yes) and "college" (no).</small>`,
+ `Word counter: read a sentence with getline, count words and characters (excluding spaces). <small>Spaces are separators; multiple spaces should not fool your count.</small>`
+ ],
+ quiz:[
+ {q:"Which reads a full line containing spaces?", opts:["cin >> s;","getline(cin, s);","cin.getline(s); for std::string","cin.line(s);"], a:1, exp:"cin >> stops at the first space; getline(cin, s) reads until the newline, spaces included."},
+ {q:"What does the expression 'cat'.length() return?", opts:["2","3","4","Depends on the compiler"], a:1, exp:"length() counts characters: c, a, t → 3. (C-strings would need the invisible '\\0' — 4 bytes — but std::string length is 3.)"},
+ {q:"What does s.find('x') return when 'x' is not in s?", opts:["0","-1 in all cases","string::npos (a huge value)","It throws an error"], a:2, exp:"find returns string::npos when there is no match; compare with 'if (s.find('x') == string::npos)'."},
+ {q:"What is 'c' - 'a' for char c = 'c'?", opts:["2","The character 'b'","A compile error","Undefined"], a:0, exp:"chars are small integers: 'a' is 97, 'c' is 99, so the difference is 2 — the letter's alphabet position."}
+ ]
+},
+{id:9, week:2, title:"Pointers & References",
+ plan:{learn:"what memory addresses are, the * and & operators, pointer arithmetic and the pointer–array link",
+   revise:"functions and pass-by-reference (Session 6) — today you will see what references really are underneath",
+   revision:"Re-answer from memory: what does &amp; in a parameter list do? What must a non-void function do on every path? Then read this session — pointers make those ideas concrete."},
+ concepts:[
+ {h:"Addresses, * and &", body:`<p>Every variable lives at a numbered slot in memory — its <b>address</b>. A <b>pointer</b> is a variable that stores an address. Two operators are the whole game: <code>&amp;</code> (address-of) and <code>*</code> (dereference — "go to that address"):</p>
+<pre class="code">int age = 18;
+int* p = &amp;age;        <span class="cm">// p holds the ADDRESS of age</span>
+
+cout &lt;&lt; p;            <span class="cm">// an address, e.g. 0x7ffee3c0</span>
+cout &lt;&lt; *p;           <span class="cm">// 18 — the VALUE at that address</span>
+*p = 21;              <span class="cm">// writes through the pointer...</span>
+cout &lt;&lt; age;          <span class="cm">// 21 — age itself changed!</span></pre>
+<p>Read <code>int* p</code> as "p is a pointer to int". A pointer that points nowhere holds <code>nullptr</code> — <em>always</em> check before dereferencing, because <code>*nullptr</code> crashes the program. Pointers power the biggest ideas ahead: dynamic memory (tomorrow) and polymorphism (Week 4), where a base-class pointer chooses which method runs.</p>`},
+ {h:"References and the array connection", body:`<p>A <b>reference</b> (Session 6) is the friendly face of this idea: <code>int&amp; r = age;</code> is a permanent alias — no <code>*</code> needed, it cannot be reseated and cannot be null. Use references when you can, pointers when you must.</p>
+<p>Now the array link: an array's name is essentially the address of its first element. That gives pointer arithmetic — <code>p + 1</code> means "the next <code>int</code>", not "one byte later":</p>
+<pre class="code">int a[4] = {10, 20, 30, 40};
+int* p = a;                 <span class="cm">// same as &amp;a[0]</span>
+cout &lt;&lt; *(p + 2);          <span class="cm">// 30 — a[2] via pointer</span>
+cout &lt;&lt; p[2];              <span class="cm">// 30 — pointer[i] works too!</span>
+cout &lt;&lt; *a;                <span class="cm">// 10 — first element</span></pre>
+<p>That is why arrays "decay" to pointers in functions (Session 7): the function receives just the starting address. It is also why <code>sizeof(a)</code> inside such a function gives the pointer's size, not the array's — the length must be passed separately.</p>`}
+ ],
+ practice:[
+ `Declare int, take its address into a pointer, print the variable, its address and the value via the pointer; then change the value through the pointer and print the variable again. <small>Expected: two prints differ, showing one shared variable.</small>`,
+ `Pointer walk: with int a[5] = {2,4,6,8,10}, print all elements using ONLY pointer arithmetic (p + i), never a[i]. <small>Then print them in reverse with p starting at a+4.</small>`,
+ `Write void swap(int* a, int* b) using *a and *b, call it as swap(&amp;x, &amp;y), then rewrite it as swap(int&amp;, int&amp;). Note in a comment which call site reads more clearly. <small>Both must work — two idioms, same machine code.</small>`
+ ],
+ quiz:[
+ {q:"What does the & operator do?", opts:["Multiplies values","Gives the address of a variable","Dereferences a pointer","Declares a default argument"], a:1, exp:"& is address-of; * is its inverse, dereferencing (following) an address."},
+ {q:"After 'int x = 5; int* p = &x; *p = 8;' what is x?", opts:["5","8","A compile error","Undefined"], a:1, exp:"*p = 8 writes through the pointer directly into x's memory, so x becomes 8."},
+ {q:"Which statement about references vs pointers is TRUE?", opts:["References can be null","Pointers must be dereferenced with *","References can be reseated to another variable","Pointers cannot change what they point to"], a:1, exp:"References are non-null permanent aliases; pointers need * to reach the value and can be reassigned."},
+ {q:"For 'int a[5]', what is *(a + 3)?", opts:["a[0] + 3","The address of a[3]","a[3]","A compile error"], a:2, exp:"Pointer arithmetic scales by element size: a + 3 is &a[3], and *(a + 3) is a[3]."}
+ ]
+},
+{id:10, week:2, title:"Dynamic Memory, Scope & Lifetime",
+ plan:{learn:"stack vs heap, new and delete, memory leaks, and the lifetime rules of variables",
+   revise:"pointers from Session 9 — new hands you a pointer you must later delete",
+   revision:"Write from memory: the two pointer operators and what nullptr means. Then answer: why did swap(int&amp;,int&amp;) work? Week 2 is nearly done — this session ties its threads together."},
+ concepts:[
+ {h:"The stack and the heap", body:`<p>Local variables live on the <b>stack</b>: they are created at their declaration and destroyed automatically at the closing brace of their block. That block is also their <b>scope</b> — outside it, the name does not exist:</p>
+<pre class="code"><span class="kw">void</span> demo() {
+    <span class="kw">int</span> local = 1;        <span class="cm">// born here, dies at the closing brace</span>
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 3; i++) {
+        <span class="kw">int</span> inner = i * 10;  <span class="cm">// reborn each iteration</span>
+    }                       <span class="cm">// inner is gone here</span>
+}                           <span class="cm">// local is gone here</span></pre>
+<p>The <b>heap</b> (free store) is the other region: memory you request at runtime with <code>new</code> and that lives until <em>you</em> return it with <code>delete</code> — no matter which function you are in. Use it when the size is only known at runtime:</p>
+<pre class="code"><span class="kw">int</span> n;  cin &gt;&gt; n;
+<span class="kw">int</span>* data = <span class="kw">new</span> <span class="kw">int</span>[n];     <span class="cm">// heap array of runtime size</span>
+<span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; n; i++) data[i] = i * i;
+<span class="kw">delete</span>[] data;                   <span class="cm">// ALWAYS return what you take</span></pre>`},
+ {h:"Leaks, dangling pointers and the rules", body:`<p>Two bugs cause most crashes in student code. A <b>memory leak</b>: you <code>new</code> without <code>delete</code> — the memory stays reserved forever, and a long-running program slowly dies. A <b>dangling pointer</b>: you <code>delete</code> but keep using the pointer — the memory may already be reused. Set a pointer to <code>nullptr</code> after deleting, and remember the match made in heaven:</p>
+<pre class="code">int* one  = new int(7);    delete one;     <span class="cm">// scalar new → delete</span>
+int* many = new int[10];   delete[] many;  <span class="cm">// array new → delete[]</span>
+many = nullptr;                            <span class="cm">// defuse the dangling pointer</span></pre>
+<p>Every <code>new</code> needs exactly one matching <code>delete</code>/<code>delete[]</code>. (In real 2020s C++ you would use smart pointers like <code>unique_ptr</code> that delete automatically — know the raw form for exams, the smart form for life.) This session completes your pre-OOP toolkit; from the next session, classes will manage memory <em>for</em> their objects through constructors and destructors.</p>`}
+ ],
+ practice:[
+ `Scope detective: write nested blocks (function → loop → if) each declaring a variable, print each inside its block, then try to print the innermost one outside — read the compiler error carefully. <small>Understanding that error message is the task.</small>`,
+ `Runtime array: read n, allocate with new, fill with squares, print, delete[] — and run once more with n = 1,000,000 to prove it works big. <small>Check: delete[] not delete, because of [ ].</small>`,
+ `Leak demo (then fix): allocate an int with new inside a loop of 100000 iterations without deleting until the program slows; then add delete and compare. Note your observation in a comment. <small>Respect: every new → one delete.</small>`
+ ],
+ quiz:[
+ {q:"Where do local variables live and when do they die?", opts:["Heap — at program end","Stack — at their block's closing brace","Heap — when deleted","Stack — never"], a:1, exp:"Stack variables are auto-destroyed when scope ends; only heap memory needs manual delete."},
+ {q:"What does 'int* p = new int[50];' require later?", opts:["delete p;","delete[] p;","free(p);","Nothing"], a:1, exp:"Array new must be matched with array delete — delete[] — otherwise behaviour is undefined."},
+ {q:"A pointer that still holds the address of deleted memory is called:", opts:["A null pointer","A smart pointer","A dangling pointer","A reference"], a:2, exp:"Dereferencing it is undefined behaviour; set it to nullptr after delete."},
+ {q:"Why use heap allocation at all?", opts:["It is faster than the stack","It is required for OOP","Sizes known only at runtime, and lifetime beyond one scope","The stack cannot store pointers"], a:2, exp:"new[] can size arrays at runtime and outlive blocks — the two things the stack cannot do."}
+ ]
+},
+/* ================= WEEK 3 ================= */
+{id:11, week:3, title:"OOP Begins — Classes & Objects",
+ plan:{learn:"the class/object idea, defining classes with data members and member functions, and creating objects",
+   revise:"struct-like grouping from arrays/variables — a class bundles data WITH the functions that use it",
+   revision:"You have arrived at OOP! Before starting, answer from memory (Session 9): what do * and &amp; do with pointers? Classes use pointers again in Week 4, so keep them warm."},
+ concepts:[
+ {h:"Why OOP and what a class is", body:`<p>Until now your programs were <b>procedural</b>: data (variables, arrays) in one place, functions in another, and the programmer keeping them in sync by hand. <b>Object-Oriented Programming</b> flips the model: bundle the data <em>and</em> the operations that belong to it into one unit called a <b>class</b>. A class is a blueprint; an <b>object</b> is one real instance built from it — one Student blueprint, thousands of Student objects.</p>
+<p>The four pillars you will hear about all semester are <b>encapsulation</b> (hide data behind methods — Week 3), <b>inheritance</b> (build new classes on old ones — this week), <b>polymorphism</b> (one call, many behaviours — Week 4) and <b>abstraction</b> (expose the essential, hide the rest — Week 4).</p>`},
+ {h:"Your first class", body:`<pre class="code">class Student {                     <span class="cm">// the blueprint</span>
+<span class="kw">private</span>:                          <span class="cm">// hidden from outside — default for class</span>
+    string name;
+    <span class="kw">int</span> roll;
+<span class="kw">public</span>:                           <span class="cm">// the interface the world may use</span>
+    <span class="kw">void</span> setData(string n, <span class="kw">int</span> r) {
+        name = n;
+        roll = r;
+    }
+    <span class="kw">void</span> display() {
+        cout &lt;&lt; roll &lt;&lt; ": " &lt;&lt; name &lt;&lt; endl;
+    }
+};                                  <span class="cm">// ← this semicolon is mandatory!</span>
+
+<span class="kw">int</span> main() {
+    Student s1, s2;                 <span class="cm">// two objects from one blueprint</span>
+    s1.setData("Aisha", 101);
+    s2.setData("Omar", 102);
+    s1.display();  s2.display();     <span class="cm">// 101: Aisha / 102: Omar</span>
+}</pre>
+<p>Each object gets its own copy of the data members — <code>s1.name</code> and <code>s2.name</code> are independent — but all objects share the member functions. Members are accessed with the dot: <code>object.member</code>. Private members can only be touched by the class's own functions: <code>s1.roll = 5;</code> in main is a compile error, and that wall is the seed of encapsulation. A <code>struct</code> in C++ is identical except it defaults to public.</p>`}
+ ],
+ practice:[
+ `Define a Book class (title, author, price in private; setData and a display method). Create two Book objects, fill and display them. <small>Test: try changing price directly from main — read the compiler's refusal.</small>`,
+ `Add a method applyDiscount(double pct) that reduces price; verify the new price stays non-negative. <small>Logic inside the class, not scattered in main.</small>`,
+ `Write a Rectangle class with setDimensions, area() and perimeter(); create objects 4×2 and 5×5 and print a small comparison table. <small>Two objects prove that members are per-object.</small>`
+ ],
+ quiz:[
+ {q:"What is the relationship between a class and an object?", opts:["An object is a blueprint for classes","A class is a blueprint; an object is one instance of it","They are two names for the same thing","Objects are always created before classes"], a:1, exp:"The class defines the structure; each object gets its own copy of the data members described by that structure."},
+ {q:"Which member can NOT be accessed as s1.roll from main()?", opts:["A public member","A private member","A member function declared public","A static member"], a:1, exp:"Private members are visible only inside the class's own member functions — the core of encapsulation."},
+ {q:"The class definition must end with:", opts:["A comma","A semicolon after the closing brace","The word 'end'","Nothing special"], a:1, exp:"'};' — the semicolon after the closing brace is required, and its absence is a famous source of confusing errors."},
+ {q:"Two objects s1 and s2 share which of these?", opts:["Their data members","The member function code","Their private status","Nothing"], a:1, exp:"Each object stores its own data; the member functions exist once and operate on whichever object they were called on."}
+ ]
+},
+{id:12, week:3, title:"Constructors & Destructors",
+ plan:{learn:"initialising objects automatically with constructors, overloading them, initializer lists and destructors",
+   revise:"Session 11's class syntax and the private/public wall",
+   revision:"Rebuild Session 11's Student class from memory (members private, methods public, dot access from main). Constructors are the upgrade of exactly that code."},
+ concepts:[
+ {h:"Constructors — born ready", body:`<p>A <b>constructor</b> is a member function that runs <em>automatically</em> when an object is created. It has the same name as the class, <b>no return type</b> — not even void — and exists so that no object ever exists half-initialised:</p>
+<pre class="code">class Student {
+    string name;
+    <span class="kw">int</span> roll;
+<span class="kw">public</span>:
+    Student() {                     <span class="cm">// default constructor</span>
+        name = "unknown"; roll = 0;
+    }
+    Student(string n, <span class="kw">int</span> r) {    <span class="cm">// parameterised</span>
+        name = n; roll = r;
+    }
+    <span class="kw">void</span> display() { cout &lt;&lt; roll &lt;&lt; ": " &lt;&lt; name &lt;&lt; endl; }
+};
+
+Student a;                  <span class="cm">// default ctor → "0: unknown"</span>
+Student b("Aisha", 101);    <span class="cm">// parameterised ctor</span></pre>
+<p>Two constructors with the same name but different parameter lists is <b>constructor overloading</b> — the compiler picks by the arguments. The professional style is the <b>initializer list</b>, which initialises members directly instead of assigning after the fact: <code>Student(string n, int r) : name(n), roll(r) {}</code>. It is required for <code>const</code> members and references, and it neatly avoids the shadowing trap <code>{ name = name; }</code> where both <code>name</code>s mean the parameter.</p>`},
+ {h:"Copy constructor & destructor", body:`<p>When an object is copied (passed by value or initialised from another object) the <b>copy constructor</b> runs. The compiler generates one silently, but you can write it yourself — <code>Student(const Student&amp; other)</code> — which becomes essential when a class manages heap memory. And when an object dies — end of scope, or <code>delete</code> — the <b>destructor</b> runs automatically:</p>
+<pre class="code">class Logger {
+<span class="kw">public</span>:
+    Logger()  { cout &lt;&lt; "file opened\n"; }
+    ~Logger() { cout &lt;&lt; "file closed\n"; }   <span class="cm">// tilde + class name, no params</span>
+};
+
+<span class="kw">void</span> f() {
+    Logger log;      <span class="cm">// prints "file opened"</span>
+}                    <span class="cm">// prints "file closed" — automatic, no call needed</span></pre>
+<p>The destructor has the class name prefixed with <code>~</code>, takes no parameters and cannot be overloaded. Rule of thumb for your syllabus: any class that has a <code>new</code> in its constructor needs a <code>delete</code> in its destructor — that pairing is how classes "own" memory safely.</p>`}
+ ],
+ practice:[
+ `Give your Session 11 Book class a default constructor and a parameterised one; create one object each way and display both. <small>Add a cout in each constructor — prove which runs when.</small>`,
+ `Convert both constructors to initializer-list style, then add a copy constructor that prints "copy made". Trigger it by passing a Book by value to a display(Book b) function. <small>Expected: your message appears exactly when the copy happens.</small>`,
+ `Destructor demo: give Logger-style messages to a class, create one object in main and one inside an inner block { }, and observe the order of construction and destruction. <small>Write down the order you predict BEFORE running.</small>`
+ ],
+ quiz:[
+ {q:"Which is TRUE about constructors?", opts:["They can return int","They have no return type, not even void","They are called manually","They cannot be overloaded"], a:1, exp:"A constructor shares the class name, takes no return type ever, runs automatically at creation, and is commonly overloaded."},
+ {q:"When does a destructor run?", opts:["When you call dtor()","When the object is destroyed (scope ends or delete)","At the same time as the constructor","Never for stack objects"], a:1, exp:"The destructor fires automatically at destruction — end of scope for stack objects, delete for heap objects."},
+ {q:"What is 'Student(string n, int r) : name(n), roll(r) {}' ?", opts:["A copy constructor","An initializer list — members initialised directly","Invalid syntax","A destructor"], a:1, exp:"The part after ':' initialises members before the body runs; required style for const and reference members."},
+ {q:"A class that allocates with new in its constructor should…", opts:["…delete in the destructor","…never delete","…use static members","…be a friend of main"], a:0, exp:"Pair every new with a delete in the destructor so the memory is returned exactly when the object dies."}
+ ]
+},
+{id:13, week:3, title:"Encapsulation, static Members & this",
+ plan:{learn:"enforcing private data through getters/setters, class-level static members, and the this pointer",
+   revise:"constructors from Session 12 — static member initialisation and this both build on them",
+   revision:"Write from memory a parameterised constructor with an initializer list for a Student class. Today you will see what 'this' names inside exactly such code."},
+ concepts:[
+ {h:"Getters, setters and why hide data?", body:`<p>Encapsulation means data members are <code>private</code> and the outside world goes through <code>public</code> <b>getters</b> (read) and <b>setters</b> (write with validation). The payoff is control: no object can ever hold an invalid state:</p>
+<pre class="code">class Account {
+    <span class="kw">double</span> balance;              <span class="cm">// private by default in class</span>
+<span class="kw">public</span>:
+    Account(<span class="kw">double</span> start) : balance(start) {}
+    <span class="kw">double</span> getBalance() <span class="kw">const</span> { <span class="kw">return</span> balance; }   <span class="cm">// getter, const!</span>
+    <span class="kw">void</span> deposit(<span class="kw">double</span> amt)  { <span class="kw">if</span> (amt &gt; 0) balance += amt; }
+    <span class="kw">bool</span> withdraw(<span class="kw">double</span> amt) {                <span class="cm">// returns success</span>
+        <span class="kw">if</span> (amt &gt; 0 &amp;&amp; amt &lt;= balance) { balance -= amt; <span class="kw">return</span> <span class="kw">true</span>; }
+        <span class="kw">return</span> <span class="kw">false</span>;
+    }
+};</pre>
+<p>Mark every member function that does not modify the object as <code>const</code> — the getter above then works on const objects and documents intent. Notice <code>withdraw</code> returns a <code>bool</code> instead of crashing: the caller decides how to report failure. This "object protects its own rules" design is exactly what exam questions mean by <em>data hiding</em>.</p>`},
+ {h:"static members — shared by all objects", body:`<p>A <code>static</code> data member belongs to the <b>class</b>, not to any object — all objects share one copy. Define it once outside the class:</p>
+<pre class="code">class Student {
+<span class="kw">public</span>:
+    <span class="kw">static int</span> count;              <span class="cm">// declaration</span>
+    Student()  { count++; }
+    ~Student() { count--; }
+};
+<span class="kw">int</span> Student::count = 0;          <span class="cm">// definition — required, outside the class</span>
+
+Student a, b, c;
+cout &lt;&lt; Student::count;           <span class="cm">// 3 — access via the class itself</span></pre>
+<p>A <b>static member function</b> (marked <code>static</code> in the class) can touch only static members and is called as <code>Student::count()</code> without any object. Related knowledge: inside every non-static member function, the hidden pointer <code>this</code> holds the address of the object the method was called on — <code>this-&gt;balance</code> is what a bare <code>balance</code> means. It disambiguates shadowed names and enables the idiom <code>return *this;</code> for method chaining.</p>`}
+ ],
+ practice:[
+ `Upgrade Book: make price private with get/set methods that reject negative values, add a const display(), then test that setPrice(-5) is silently refused. <small>Attempt the bad set and prove the value survived.</small>`,
+ `Add a static int totalBooks to Book, incremented in the constructor and decremented in the destructor; print the count after creating 3 and destroying 1 (use a scope). <small>Expected: 3, then 2.</small>`,
+ `In a setter named like its member (e.g. setTitle(string title)), use this->title = title; and add a comment explaining which is which. <small>Then deliberately remove this-> and observe the bug.</small>`
+ ],
+ quiz:[
+ {q:"The main benefit of private data + setters is:", opts:["Faster programs","The object can validate changes and never hold invalid state","Less memory used","Shorter code"], a:1, exp:"Encapsulation funnels every change through the class's own rules — validation happens in exactly one place."},
+ {q:"A static data member is shared by:", opts:["Only one object","All objects of the class","Only static functions","The main function"], a:1, exp:"There is exactly one copy per class, not per object — Student::count style usage."},
+ {q:"What does 'this' hold inside a member function?", opts:["The class definition","The address of the object the function was called on","The number of objects","A null pointer"], a:1, exp:"this is a pointer to the current object — that is why this->member accesses the caller's member."},
+ {q:"What does the 'const' after 'double getBalance() const' promise?", opts:["The function returns a const double","The function will not modify the object","The object is deleted","The function is static"], a:1, exp:"A const member function guarantees read-only access to the object, so it can be called on const objects."}
+ ]
+},
+{id:14, week:3, title:"Inheritance Basics",
+ plan:{learn:"deriving classes, what is inherited, reusing base-class code and the protected specifier",
+   revise:"classes, constructors and private members (Sessions 11–13) — inheritance builds directly on them",
+   revision:"Before starting, redraw the Account class skeleton from memory (private balance, public deposit). Today a SavingsAccount will inherit it instead of being rewritten."},
+ concepts:[
+ {h:"Reusing a class by deriving from it", body:`<p><b>Inheritance</b> lets a new class (the <b>derived</b> / child class) absorb the data and behaviour of an existing one (the <b>base</b> / parent), adding or refining on top. Model "is-a" relationships with it — a Dog <em>is an</em> Animal:</p>
+<pre class="code">class Animal {                    <span class="cm">// base class</span>
+<span class="kw">protected</span>:
+    string name;                  <span class="cm">// like private, but visible to derived classes</span>
+<span class="kw">public</span>:
+    <span class="kw">void</span> eat() { cout &lt;&lt; name &lt;&lt; " eats\n"; }
+    <span class="kw">void</span> setName(string n) { name = n; }
+};
+
+class Dog : <span class="kw">public</span> Animal {     <span class="cm">// derived class</span>
+<span class="kw">public</span>:
+    <span class="kw">void</span> bark() { cout &lt;&lt; name &lt;&lt; " barks\n"; }   <span class="cm">// can use 'name' — protected</span>
+};
+
+Dog d;
+d.setName("Rex");   <span class="cm">// inherited from Animal</span>
+d.eat();            <span class="cm">// inherited</span>
+d.bark();           <span class="cm">// its own addition</span></pre>
+<p>The line <code>class Dog : public Animal</code> reads "Dog publicly inherits Animal". Dog contains everything Animal has, plus its own members. The new specifier <code>protected</code> is the family compromise: private to the world, visible to children — but prefer keeping members private and giving the child access through the base's public/protected methods.</p>`},
+ {h:"The access matrix and what is NOT inherited", body:`<p>With <code>public</code> inheritance, everything keeps its base visibility except private, which is inherited in hardware but <b>not accessible</b> by the child:</p>
+<div class="tablewrap"><table class="ref">
+<tr><th>Base member is…</th><th>Visible in derived class?</th><th>Visible to outside code?</th></tr>
+<tr><td><code>public</code></td><td>Yes</td><td>Yes</td></tr>
+<tr><td><code>protected</code></td><td>Yes</td><td>No</td></tr>
+<tr><td><code>private</code></td><td>No (but exists)</td><td>No</td></tr>
+</table></div>
+<p>Not inherited: the base class's <b>constructors and destructor</b> (they run, in order, but must be invoked by the child), <code>friend</code> declarations, and the assignment operator's default details. Composition ("has-a") is the alternative when two classes are related but not a subtype: a Car <em>has an</em> Engine — give Car an Engine member, do not inherit it. Inheritance means "is-a"; composition means "has-a". Choosing wrongly is a classic design-exam question.</p>`}
+ ],
+ practice:[
+ `Build Animal → Dog and Animal → Bird (bark and fly methods). Create one of each and call both inherited and own methods through them. <small>Expected: 3 shared/derived calls work on each object.</small>`,
+ `Verify the access matrix: try to use the protected member directly from main(), then from inside Dog's method. Record both compiler messages. <small>The first must fail, the second must succeed.</small>`,
+ `Model a university: Person (name, id) → Student (course) and Person → Professor (department). Each subclass gets a display() printing inherited and own fields. <small>This shape returns in almost every OOP exam.</small>`
+ ],
+ quiz:[
+ {q:"With 'class Dog : public Animal', Dog…", opts:["…replaces Animal","…inherits Animal's members and can add its own","…must redefine every Animal method","…can never be used where Animal is expected"], a:1, exp:"Derivation is reuse plus extension: all non-private Animal members are available to Dog, along with its own."},
+ {q:"A protected base member is accessible:", opts:["Nowhere but its own class","Only to derived classes and the class itself","To everyone","Only inside main"], a:1, exp:"protected = private to the outside, visible to derived classes — the family channel."},
+ {q:"Which is NOT inherited by a derived class?", opts:["Public member functions","Protected data members","Constructors","Public data members"], a:2, exp:"Constructors and destructors of the base are called by the child, but not inherited; the child always defines its own."},
+ {q:"A Car has an Engine but is not an Engine. Correct design?", opts:["class Car : public Engine","class Engine : public Car","Composition: Car contains an Engine member","Make Engine a friend of Car"], a:2, exp:"'has-a' means composition (a member object); inheritance is reserved for 'is-a'."}
+ ]
+},
+{id:15, week:3, title:"Inheritance Deep Dive",
+ plan:{learn:"inheritance modes, base-class constructor calls, multilevel/multiple/hierarchical inheritance and the diamond",
+   revise:"Sessions 11–14 — the whole week converges here",
+   revision:"Week 3 review: write from memory (1) a class with private member + const getter, (2) a parameterised constructor with initializer list, (3) one inheritance line with protected. Check against the sessions, then take the quiz."},
+ concepts:[
+ {h:"Constructor order and inheritance modes", body:`<p>A derived object is built <b>outside-in</b>: the base part first, then the derived part. The child's constructor must feed the parent's constructor through its initializer list:</p>
+<pre class="code">class Animal {
+<span class="kw">protected</span>: string name;
+<span class="kw">public</span>:
+    Animal(string n) : name(n) { cout &lt;&lt; "Animal ready\n"; }
+};
+class Dog : <span class="kw">public</span> Animal {
+<span class="kw">public</span>:
+    Dog(string n) : Animal(n) { cout &lt;&lt; "Dog ready\n"; }   <span class="cm">// feed the base</span>
+};
+Dog d("Rex");     <span class="cm">// prints: Animal ready → Dog ready</span></pre>
+<p>The mode in <code>class Dog : public Animal</code> can also be <code>protected</code> or <code>private</code>, which demote inherited members' visibility (public → protected, or → private respectively). In practice you use <code>public</code> inheritance almost always; the others mainly appear in exams — know that the mode filters visibility, it never deletes members.</p>`},
+ {h:"Multiple inheritance and the diamond", body:`<p>One base can spawn many children (<b>hierarchical</b>: Animal → Dog, Cat, Bird), a child can become a base (<b>multilevel</b>: Animal → Dog → Puppy), and a class can inherit from several bases (<b>multiple</b>):</p>
+<pre class="code">class Swimmer { <span class="kw">public</span>: <span class="kw">void</span> swim(){} };
+class Flyer   { <span class="kw">public</span>: <span class="kw">void</span> fly(){} };
+class Duck : <span class="kw">public</span> Swimmer, <span class="kw">public</span> Flyer {};   <span class="cm">// multiple inheritance</span>
+
+Duck d;  d.swim();  d.fly();</pre>
+<p>Multiple inheritance causes the famous <b>diamond problem</b>: if two bases share one grandparent (<code>Bat : public Mammal, public Winged</code>, both inheriting <code>Animal</code>), a Bat object holds <em>two</em> copies of Animal — and <code>bat.name</code> is ambiguous. The fix is <b>virtual inheritance</b> (<code>class Mammal : virtual public Animal</code>), which keeps a single shared Animal. Know the problem's shape and the keyword; full mechanics are second-year material.</p>`}
+ ],
+ practice:[
+ `Add constructor messages to Animal and Dog (as above), create a Dog and predict the print order before running. Then add a Puppy class (multilevel) and predict again. <small>Order: base → derived, always.</small>`,
+ `Build the university tree: Person → Student and Professor (hierarchical), plus Student → GradStudent (multilevel). Give every class a one-line constructor message and trace the order for GradStudent. <small>Draw the tree on paper first.</small>`,
+ `Make a working multiple inheritance: Printer and Scanner → AllInOne with print() and scan(). Then read about the diamond problem until you can explain in two sentences why virtual inheritance exists. <small>Write those two sentences as a code comment.</small>`
+ ],
+ quiz:[
+ {q:"When a Dog object is created, constructors run in which order?", opts:["Dog then Animal","Animal then Dog","Both at once","Only Dog's"], a:1, exp:"The base sub-object must exist before the derived one is built on top of it: base constructor first."},
+ {q:"class B : private A changes public members of A into…", opts:["…private members of B","…protected members of B","Nothing — private inheritance is illegal","…friends of B"], a:0, exp:"Private inheritance demotes inherited public and protected members to private inside B."},
+ {q:"Which is an example of MULTILEVEL inheritance?", opts:["Animal → Dog, Cat","Animal → Dog → Puppy","Duck : Swimmer, Flyer","Duck : virtual Animal"], a:1, exp:"Multilevel = a chain: a derived class that itself gets derived from."},
+ {q:"The diamond problem is solved by:", opts:["Deleting one base class","Virtual inheritance","Making all members public","Using structs instead of classes"], a:1, exp:"'virtual' inheritance makes the shared ancestor exist once, removing the ambiguity."}
+ ]
+},
+/* ================= WEEK 4 ================= */
+{id:16, week:4, title:"Compile-Time Polymorphism — Function Overloading",
+ plan:{learn:"multiple functions with one name, how the compiler chooses, and overloading vs default arguments",
+   revise:"constructor overloading from Session 12 — it was function overloading in disguise",
+   revision:"Recall from Session 13 what a static member is and what this points to. Then write one overloaded constructor from memory — today's rules explain why it worked."},
+ concepts:[
+ {h:"One name, many parameter lists", body:`<p><b>Function overloading</b> lets several functions share a name when their <b>parameter lists differ</b> — in number, types or order. The compiler resolves the call using the arguments at <b>compile time</b>, which is why this is called <em>compile-time (static) polymorphism</em>:</p>
+<pre class="code"><span class="kw">int</span>    area(<span class="kw">int</span> side)              { <span class="kw">return</span> side * side; }
+<span class="kw">double</span> area(<span class="kw">double</span> radius)        { <span class="kw">return</span> 3.14159 * radius * radius; }
+<span class="kw">int</span>    area(<span class="kw">int</span> l, <span class="kw">int</span> w)          { <span class="kw">return</span> l * w; }
+
+cout &lt;&lt; area(4);        <span class="cm">// int version → 16</span>
+cout &lt;&lt; area(2.5);      <span class="cm">// double version → 19.6</span>
+cout &lt;&lt; area(3, 5);     <span class="cm">// two-int version → 15</span></pre>
+<p>The return type alone does <b>not</b> overload — <code>int f(int)</code> and <code>double f(int)</code> together are a compile error. This is the third time you have met this idea: constructor overloading (Session 12) and the operator machinery coming in Session 18 follow the same rule. Overloading trades for clarity — one honest name per concept instead of <code>areaSquare</code>, <code>areaCircle</code>, <code>areaRect</code>…</p>`},
+ {h:"Overloading vs default arguments — the classic trap", body:`<p>Default arguments (Session 6) can <em>appear</em> to overload — and then collide with it:</p>
+<pre class="code"><span class="kw">void</span> print(<span class="kw">int</span> x)          { cout &lt;&lt; "int\n"; }
+<span class="kw">void</span> print(<span class="kw">int</span> x, <span class="kw">int</span> y = 0) { cout &lt;&lt; "two\n"; }
+
+print(5);     <span class="cm">// ERROR: ambiguous — both match!</span>
+print(5, 7);  <span class="cm">// fine: only the second fits</span></pre>
+<p>When two overloads both match a call equally well, the compiler refuses rather than guess — the same happens mixing <code>int</code> and <code>double</code> versions for an <code>int</code> literal in rare cases. The design rule for exams and life: use overloading when the <em>behaviour</em> differs by types; use a default argument when one function simply has an optional extra parameter. Next session flips the coin: one call that decides <em>at runtime</em> which version runs.</p>`}
+ ],
+ practice:[
+ `Write three overloaded print() functions — int (prints the value), double (prints it to 2 decimals), and string (prints it in quotes) — and call each with one of each type. <small>Verify each call lands on the right version.</small>`,
+ `Overload maxOf for (int,int), (int,int,int) and (double,double). Test all three including ties. <small>Then explain in a comment why (double,double) and (int,int) never collide.</small>`,
+ `Create the ambiguity on purpose: print(int) and print(int, int y = 0), call print(5), read the compiler error, then fix it by removing the default. <small>Keep the error message — it is a favourite exam question.</small>`
+ ],
+ quiz:[
+ {q:"Function overloading requires different…", opts:["Return types only","Parameter lists (number, types or order)","Function bodies","File names"], a:1, exp:"Only the parameter list distinguishes overloads; changing just the return type is an error."},
+ {q:"When is the correct overloaded function chosen?", opts:["At runtime","At compile time","At link time","Randomly"], a:1, exp:"Compile-time resolution from the argument types is what makes it 'static' polymorphism."},
+ {q:"int f(int) and double f(int) in the same scope…", opts:["…are a valid overload pair","…are a compile error (differ only by return type)","…run the int version","…are automatically inlined"], a:1, exp:"Overloading never depends on the return type; the compiler cannot disambiguate such calls."},
+ {q:"Calling print(5) with print(int) and print(int, int y=0) both defined is…", opts:["…fine, the first wins","…ambiguous — a compile error","…fine, the default version wins","…undefined behaviour at runtime"], a:1, exp:"Both candidates match equally, so the compiler reports the call as ambiguous instead of guessing."}
+ ]
+},
+{id:17, week:4, title:"Runtime Polymorphism — Virtual Functions",
+ plan:{learn:"virtual functions, overriding, base-class pointers choosing behaviour at runtime, and virtual destructors",
+   revise:"inheritance and base-constructor calls (Sessions 14–15) — virtual functions only work through inheritance",
+   revision:"Draw the Animal → Dog → Puppy tree from Session 15 from memory and write the constructor call line Dog(string n) : Animal(n). Runtime polymorphism happens exactly inside such a tree."},
+ concepts:[
+ {h:"The problem virtual functions solve", body:`<p>Consider a base pointer or reference pointing at a derived object — always legal, because a Dog <em>is an</em> Animal:</p>
+<pre class="code">class Animal {
+<span class="kw">public</span>:
+    <span class="kw">void</span> speak() { cout &lt;&lt; "..."; }
+};
+class Dog : <span class="kw">public</span> Animal {
+<span class="kw">public</span>:
+    <span class="kw">void</span> speak() { cout &lt;&lt; "Woof"; }    <span class="cm">// redefines — does not override</span>
+};
+
+Animal* a = <span class="kw">new</span> Dog();
+a-&gt;speak();        <span class="cm">// "..." — the ANIMAL version!</span></pre>
+<p>Without help, C++ chooses the function by the pointer's <b>static type</b> (Animal) at compile time, even though the object is a Dog. The fix is the keyword <code>virtual</code> in the base class:</p>
+<pre class="code">class Animal {
+<span class="kw">public</span>:
+    <span class="kw">virtual void</span> speak() { cout &lt;&lt; "..."; }   <span class="cm">// now dynamic</span>
+    <span class="kw">virtual</span> ~Animal() {}                              <span class="cm">// virtual dtor!</span>
+};
+Animal* a = <span class="kw">new</span> Dog();
+a-&gt;speak();        <span class="cm">// "Woof" — the OBJECT's version, chosen at RUNTIME</span></pre>
+<p>That single keyword switches the lookup to the object's <b>dynamic type</b>, chosen at runtime — <b>runtime (dynamic) polymorphism</b>, the centrepiece of every OOP course. In the derived class, mark the override <code>override</code> so the compiler verifies you really matched the base's signature.</p>`},
+ {h:"Virtual destructors and the two polymorphism families", body:`<p>Rule to memorise: <b>any class with a virtual function needs a virtual destructor</b>. Without it, <code>delete a;</code> through a base pointer runs only ~Animal — the Dog part leaks. With <code>virtual ~Animal()</code>, destruction runs derived-first, completely.</p>
+<p>How the families fit together:</p>
+<div class="tablewrap"><table class="ref">
+<tr><th></th><th>Compile-time (static)</th><th>Runtime (dynamic)</th></tr>
+<tr><td><b>Mechanism</b></td><td>Function overloading, operator overloading</td><td>Virtual functions via base pointer/reference</td></tr>
+<tr><td><b>Chosen</b></td><td>By the compiler, at compile time</td><td>By the object, at runtime</td></tr>
+<tr><td><b>Needs</b></td><td>Different parameter lists</td><td>Inheritance + <code>virtual</code> + same signature</td></tr>
+</table></div>
+<p>One caution: polymorphism works only through <b>pointers or references</b>. Assigning <code>Animal a = Dog();</code> slices the object down to its Animal part — the famous <b>object-slicing</b> mistake.</p>`}
+ ],
+ practice:[
+ `Build the Animal example above with and without virtual on speak(); run both through an Animal* and record the two different outputs. <small>The point of the exercise is seeing the keyword flip the behaviour.</small>`,
+ `Extend the university tree: Person::describe() virtual, overridden in Student and Professor; loop over a base-pointer array with mixed objects and describe them all. <small>Expected: one loop, different describe() per element — the essence of polymorphism.</small>`,
+ `Create the slicing bug deliberately (Animal a = Dog(); a.speak();), observe it always calls the base version, then fix it with a pointer. Add virtual ~Animal() and print a message from ~Dog to prove the child destructor runs. <small>Two lessons in one task.</small>`
+ ],
+ quiz:[
+ {q:"What does 'virtual' on a base function enable?", opts:["Faster compilation","Runtime selection of the object's version through a base pointer","Automatic memory management","Function overloading"], a:1, exp:"virtual defers the choice to the object's dynamic type at runtime — dynamic polymorphism."},
+ {q:"Animal* a = new Dog(); a->speak(); — WITHOUT virtual, which speak() runs?", opts:["Dog's","Animal's","Both","It is a compile error"], a:1, exp:"Non-virtual calls resolve by the pointer's static type: Animal."},
+ {q:"Why must a polymorphic base class have a virtual destructor?", opts:["For style only","So delete through a base pointer also destroys the derived part","To make it abstract","To prevent copying"], a:1, exp:"Otherwise ~Base alone runs and the derived part — including its heap memory — leaks."},
+ {q:"'Animal a = Dog();' followed by a.speak() shows which problem?", opts:["Diamond problem","Object slicing — a holds only the Animal part","Memory leak","Ambiguous overload"], a:1, exp:"Copying a derived object into a base variable slices off the derived part; use a pointer or reference instead."}
+ ]
+},
+{id:18, week:4, title:"Abstraction — Abstract Classes & Pure Virtual Functions",
+ plan:{learn:"pure virtual functions, abstract classes that cannot be instantiated, and interfaces in C++",
+   revise:"virtual functions from Session 17 — a pure virtual function is a virtual function with teeth",
+   revision:"Rewrite the Animal pointer example from Session 17 from memory (virtual speak, virtual destructor, base pointer to Dog). Abstraction tightens exactly that pattern."},
+ concepts:[
+ {h:"Pure virtual functions and abstract classes", body:`<p>Sometimes the base class has <em>no sensible implementation</em> — what sound does a generic Shape make? A <b>pure virtual function</b> declares the interface without a body, using <code>= 0</code>. A class with one is an <b>abstract class</b> and <b>cannot be instantiated</b>:</p>
+<pre class="code">class Shape {                        <span class="cm">// abstract — a contract</span>
+<span class="kw">public</span>:
+    <span class="kw">virtual double</span> area() <span class="kw">const</span> = 0;     <span class="cm">// pure virtual</span>
+    <span class="kw">virtual</span> ~Shape() {}
+};
+
+class Circle : <span class="kw">public</span> Shape {
+    <span class="kw">double</span> r;
+<span class="kw">public</span>:
+    Circle(<span class="kw">double</span> r) : r(r) {}
+    <span class="kw">double</span> area() <span class="kw">const</span> <span class="kw">override</span> { <span class="kw">return</span> 3.14159 * r * r; }
+};
+
+<span class="kw">double</span> report(<span class="kw">const</span> Shape&amp; s) { <span class="kw">return</span> s.area(); }   <span class="cm">// works on ANY shape</span></pre>
+<p><code>Shape s;</code> is a compile error — you cannot build a generic Shape. Every concrete child <b>must</b> implement <code>area()</code> or it is abstract too. That forced contract is <b>abstraction</b>, the fourth pillar: caller code like <code>report()</code> depends only on the interface, never on the concrete class — you can add <code>Triangle</code> next month without touching a line of existing code.</p>`},
+ {h:"Interfaces — the pure design pattern", body:`<p>A class where <em>every</em> member function is pure virtual is a C++ <b>interface</b> — a capability with no data:</p>
+<pre class="code">class Printable {
+<span class="kw">public</span>:
+    <span class="kw">virtual void</span> print(ostream&amp; os) <span class="kw">const</span> = 0;
+    <span class="kw">virtual</span> ~Printable() = <span class="kw">default</span>;
+};
+class Book : <span class="kw">public</span> Printable, <span class="kw">public</span> Shape {   <span class="cm">// implements AND is-a</span>
+    ...
+    <span class="kw">void</span> print(ostream&amp; os) <span class="kw">const</span> <span class="kw">override</span> { os &lt;&lt; title; }
+};</pre>
+<p>Abstract classes versus virtual-with-body: a pure virtual says children <em>must</em> provide it; a plain virtual provides a default children <em>may</em> override. Choose pure when the base genuinely has nothing to say; choose default when most children share one behaviour. This judgement — "what belongs on the contract?" — is precisely what OOP design questions in exams test.</p>`}
+ ],
+ practice:[
+ `Build Shape (abstract) with Circle and Square; write printArea(const Shape&) called on both through base references. Then try Shape s; — read the compiler error, it is the point. <small>Expected: compile error for the abstract class, success for the children.</small>`,
+ `Make Printable an interface (pure virtual print) and implement it in Book and Student. Write one loop that prints a vector of Printable* without knowing the concrete types. <small>One call site, many classes — abstraction at work.</small>`,
+ `Add virtual double perimeter() const { return 0; } to Shape (a default, not pure) and explain in comments when a default beats pure. Then re-derive your answers to: which of Shape, Circle, Printable can be instantiated? <small>Expected answer set: Circle only… plus Square after it implements area.</small>`
+ ],
+ quiz:[
+ {q:"A class with at least one pure virtual function…", opts:["…cannot be instantiated","…cannot be inherited from","…must be named 'Interface'","…cannot have data members"], a:0, exp:"It is abstract: usable as a base and a pointer/reference type, but no objects of it may exist."},
+ {q:"What is the syntax for a pure virtual function?", opts:["virtual void f() = 0;","virtual void f() {}","void f() override = 0;","pure virtual void f();"], a:0, exp:"The '= 0' after the (empty) parameter list marks it pure."},
+ {q:"A derived class that does NOT override a pure virtual function is…", opts:["…still concrete","…itself abstract and cannot be instantiated","…a compile error immediately","…a friend of the base"], a:1, exp:"The obligation cascades: until some descendant implements it, every class in the chain stays abstract."},
+ {q:"Abstraction mainly buys you:", opts:["Faster runtime speed","Code depending on interfaces rather than concrete classes","Automatic copy constructors","Smaller binary files"], a:1, exp:"Callers see the contract (what), not the implementation (how) — new classes can be added without touching existing code."}
+ ]
+},
+{id:19, week:4, title:"Operator Overloading & Friend Functions",
+ plan:{learn:"teaching classes what + - == << mean, and when a class opens its private door to a friend",
+   revise:"virtual functions and abstraction (Sessions 17–18) — today is compile-time polymorphism's last act",
+   revision:"Write from memory the signature of a pure virtual area() and one overloaded function pair from Session 16. Operator overloading combines both ideas on one class."},
+ concepts:[
+ {h:"Operator overloading", body:`<p>Operators are just functions with funny names. You can teach your class to respond to <code>+</code>, <code>==</code>, <code>&lt;&lt;</code>… by defining a member function named <code>operator+</code>:</p>
+<pre class="code">class Money {
+    <span class="kw">int</span> paise;                              <span class="cm">// store money in smallest units — no float errors</span>
+<span class="kw">public</span>:
+    Money(<span class="kw">int</span> rupees = 0) : paise(rupees * 100) {}
+    Money(<span class="kw">int</span> r, <span class="kw">int</span> p) : paise(r * 100 + p) {}
+
+    Money <span class="kw">operator</span>+(<span class="kw">const</span> Money&amp; o) <span class="kw">const</span> {        <span class="cm">// a + b → a.operator+(b)</span>
+        <span class="kw">return</span> Money(0, paise + o.paise);
+    }
+    <span class="kw">bool</span> <span class="kw">operator</span>==(<span class="kw">const</span> Money&amp; o) <span class="kw">const</span> {
+        <span class="kw">return</span> paise == o.paise;
+    }
+};
+
+Money total = Money(120) + Money(80, 50);   <span class="cm">// 200.50 total</span></pre>
+<p>Rules: keep the meaning natural (<code>+</code> should add, not delete files), mark read-only operations <code>const</code>, and know that <code>:: . .* ?:</code> (and a few others) can <b>never</b> be overloaded. Overloaded operators are resolved at compile time — this is why operator overloading is classified as compile-time polymorphism.</p>`},
+ {h:"Friend functions — the guest pass", body:`<p>Some operators cannot be members. <code>cout &lt;&lt; m</code> must call something with <code>cout</code> as the left operand, so it cannot be a member of Money. A <b>friend function</b> is a non-member granted access to private members:</p>
+<pre class="code">class Money {
+    <span class="kw">int</span> paise;
+    <span class="kw">friend</span> ostream&amp; <span class="kw">operator</span>&lt;&lt;(ostream&amp; os, <span class="kw">const</span> Money&amp; m);   <span class="cm">// guest pass</span>
+<span class="kw">public</span>:
+    ...
+};
+
+ostream&amp; <span class="kw">operator</span>&lt;&lt;(ostream&amp; os, <span class="kw">const</span> Money&amp; m) {  <span class="cm">// defined outside, NOT Money::</span>
+    os &lt;&lt; "Rs." &lt;&lt; m.paise / 100 &lt;&lt; "." &lt;&lt; m.paise % 100;      <span class="cm">// may read m.paise</span>
+    <span class="kw">return</span> os;                                                <span class="cm">// return os to allow chaining</span>
+}
+
+cout &lt;&lt; Money(80) &lt;&lt; " done";   <span class="cm">// Rs.80.00 done</span></pre>
+<p>A <b>friend class</b> opens all members to another whole class. Friendship is granted by the class, never taken, is not inherited and not transitive — and it is a deliberate crack in encapsulation, so use it for operator idioms and tightly-coupled class pairs, not as a habit. The <code>&lt;&lt;</code> pattern above appears in practically every OOP exam: memorise its shape.</p>`}
+ ],
+ practice:[
+ `Complete Money: operators + and ==, and the friend &lt;&lt;. Test 120 + 80.50, and == on two equal amounts. <small>Expected output: Rs.200.50 and 1.</small>`,
+ `Build class Vector2 with operator+ and operator* (scalar), member operator== and friend &lt;&lt;. Compute (2,3) + (−1,4) and 2 * (3,4). <small>Maths classes make overloading feel purposeful.</small>`,
+ `Try to define operator&lt;&lt; as a member of Money, watch the compiler's refusal (left operand problem), then convert it to the friend form. Record the reason in a comment. <small>The error message IS the lesson.</small>`
+ ],
+ quiz:[
+ {q:"The function name to overload '+' inside a class is…", opts:["plus()","operator+()","addition()","overload+()"], a:1, exp:"Every overloadable operator becomes a function named 'operator' followed by the operator symbol."},
+ {q:"Why must operator&lt;&lt; for printing be a non-member (friend)?", opts:["Because cout is const","Because the left operand is cout, not your object","Because it returns a bool","Because friends are faster"], a:1, exp:"a << b means a.operator<<(b); cout cannot gain member functions of your class, so a free function taking (ostream&, const T&) is required."},
+ {q:"Which is TRUE about friendship?", opts:["Any function can declare itself a friend","Friendship is granted by the class and is not inherited","Friendship is transitive to friends of friends","A friend becomes a member function"], a:1, exp:"The class opens its private door explicitly; the privilege stops there — not inherited, not transitive."},
+ {q:"operator== for comparing two Money objects should be…", opts:["A friend only","A const member returning bool","A virtual function","Impossible to define"], a:1, exp:"Left operand is your object, so a member works — and const because comparison must not modify."}
+ ]
+},
+{id:20, week:4, title:"Capstone — Putting It All Together",
+ plan:{learn:"one full program combining every pillar, plus your exam-prep checklist and what to learn next",
+   revise:"everything — this session is the month in miniature",
+   revision:"Final review ritual: skim the Cheat Sheet end-to-end, then the Common Mistakes page, then rebuild the program below WITHOUT looking at the code. Whatever you cannot rebuild is your revision list for tomorrow."},
+ concepts:[
+ {h:"The full program — every pillar in 40 lines", body:`<p>Read this slowly, then rebuild it yourself. It uses all four pillars: encapsulation (private data + methods), inheritance (Account → SavingsAccount), polymorphism (virtual monthEnd) and abstraction (FeeRule as an interface):</p>
+<pre class="code"><span class="cm">// ABSTRACTION — a policy contract</span>
+class FeeRule {
+<span class="kw">public</span>:
+    <span class="kw">virtual double</span> fee(<span class="kw">double</span> amt) <span class="kw">const</span> = 0;
+    <span class="kw">virtual</span> ~FeeRule() {}
+};
+
+<span class="cm">// ENCAPSULATION — data hidden behind a validated interface</span>
+class Account {
+<span class="kw">protected</span>:
+    string owner;
+    <span class="kw">double</span> balance;
+<span class="kw">public</span>:
+    Account(string o, <span class="kw">double</span> b) : owner(o), balance(b) {}
+    <span class="kw">virtual</span> ~Account() {}
+    <span class="kw">bool</span> withdraw(<span class="kw">double</span> amt) {
+        <span class="kw">if</span> (amt &lt;= 0 || amt &gt; balance) <span class="kw">return false</span>;
+        balance -= amt; <span class="kw">return true</span>;
+    }
+    <span class="kw">void</span> deposit(<span class="kw">double</span> amt) { <span class="kw">if</span> (amt &gt; 0) balance += amt; }
+    <span class="kw">virtual void</span> monthEnd() { }                 <span class="cm">// default: nothing</span>
+    <span class="kw">double</span> getBalance() <span class="kw">const</span> { <span class="kw">return</span> balance; }
+    string getOwner()  <span class="kw">const</span> { <span class="kw">return</span> owner; }
+};
+
+<span class="cm">// INHERITANCE + RUNTIME POLYMORPHISM</span>
+class SavingsAccount : <span class="kw">public</span> Account {
+    <span class="kw">double</span> rate;
+<span class="kw">public</span>:
+    SavingsAccount(string o, <span class="kw">double</span> b, <span class="kw">double</span> r)
+        : Account(o, b), rate(r) {}
+    <span class="kw">void</span> monthEnd() <span class="kw">override</span> { balance += balance * rate / 100; }
+};
+
+<span class="kw">int</span> main() {
+    <span class="cm">// FlatFee / PercentFee: build them in the practice task below!</span>
+    Account* bank[2] = { <span class="kw">new</span> Account("Omar", 1000),
+                        <span class="kw">new</span> SavingsAccount("Aisha", 2000, 1.5) };
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 2; i++) {
+        bank[i]-&gt;deposit(500);
+        bank[i]-&gt;monthEnd();                    <span class="cm">// polymorphic call!</span>
+        cout &lt;&lt; bank[i]-&gt;getOwner() &lt;&lt; ": "
+             &lt;&lt; bank[i]-&gt;getBalance() &lt;&lt; endl;
+    }
+    <span class="kw">for</span> (<span class="kw">int</span> i = 0; i &lt; 2; i++) <span class="kw">delete</span> bank[i];   <span class="cm">// virtual dtor cleans up</span>
+}</pre>
+<div class="out">Omar: 1500
+Aisha: 2537.5</div>
+<p>Trace why Aisha earns interest and Omar does not: the <em>same</em> call <code>monthEnd()</code> dispatches differently — that single line is the whole month's journey.</p>`},
+ {h:"Exam-prep checklist and what comes next", body:`<p>Before your exam, be able to do all of these cold — tick them mentally: (1) write a class with a private member, const getter and validated setter; (2) write a parameterised constructor with an initializer list; (3) explain constructor and destructor order in inheritance; (4) derive a class and call the base constructor; (5) explain private vs protected vs public with the inheritance matrix; (6) convert a plain virtual function into a pure virtual one and say what changes; (7) explain why a virtual destructor is needed; (8) write operator+ as a member and operator&lt;&lt; as a friend; (9) state the four pillars with one C++ mechanism each; (10) spot the integer-division, off-by-one, slicing and dangling-pointer bugs.</p>
+<p>After this course, the natural next steps are: the STL (<code>vector</code>, <code>map</code>, <code>algorithm</code> — the professional's everyday tools), smart pointers (<code>unique_ptr</code>, <code>shared_ptr</code> — the safe new/delete), and exception handling (<code>try/catch/throw</code>). Each is a week of study on top of what you now know. Congratulations — you went from zero to the four pillars of OOP in a month.</p>`}
+ ],
+ practice:[
+ `Rebuild the capstone program from memory and run it; verify the exact outputs 1500 and 2537.5. <small>If any line refuses to compile, that section of the course is your revision target — a free diagnosis.</small>`,
+ `Extend it: write class FlatFee : public FeeRule (fee is a flat Rs.10) and class PercentFee (fee is 1% of amt, minimum Rs.5); test both through FeeRule references with withdraws of 100 and 2000. <small>Abstraction + polymorphism, your own code.</small>`,
+ `Self-assessment: attempt all 20 session quizzes again in one sitting and record your scores. Anything under 100%: re-read that session's concept blocks and redo one practice task. <small>Spaced repetition — the exam is yours now.</small>`
+ ],
+ quiz:[
+ {q:"In the capstone, why does bank[1]->monthEnd() add interest but bank[0]->monthEnd() does not?", opts:["Different pointers","monthEnd is virtual; each object's own version runs","Different deposit amounts","SavingsAccount is a friend"], a:1, exp:"Runtime polymorphism: one call, dispatched to each object's overriding implementation."},
+ {q:"Which pillar does FeeRule (pure virtual fee()) demonstrate?", opts:["Encapsulation","Inheritance","Abstraction","Operator overloading"], a:2, exp:"A pure-virtual-only contract is abstraction — the fourth pillar."},
+ {q:"Why is ~Account() virtual in the capstone?", opts:["Style","So delete through Account* destroys SavingsAccount fully","To prevent copying","To make monthEnd faster"], a:1, exp:"Without it, deleting bank[1] through the base pointer would only run ~Account, leaking the derived part."},
+ {q:"The four pillars of OOP in C++ are:", opts:["variables, loops, functions, arrays","encapsulation, abstraction, inheritance, polymorphism","classes, structs, unions, enums","new, delete, this, static"], a:1, exp:"Those four — and you have now written code exercising every one of them."}
+ ]
+}
+];
+
+const CHEAT = {html:`
+<div class="card"><div class="crumb">Reference</div><h2 class="page">C++ Cheat Sheet</h2>
+<p>Everything below fits on one screen of your brain before an exam. Skim this before every revision slot.</p>
+<h3 class="block"><span class="n">1</span>Program skeleton</h3>
+<pre class="code">#include &lt;iostream&gt;
+using namespace std;
+
+int main() {
+    // statements
+    return 0;
+}</pre>
+<h3 class="block"><span class="n">2</span>Data types &amp; sizes</h3>
+<div class="tablewrap"><table class="ref">
+<tr><th>Type</th><th>Typical size</th><th>Example literals</th></tr>
+<tr><td><code>int</code></td><td>4 bytes</td><td><code>42</code>, <code>-7</code></td></tr>
+<tr><td><code>double</code></td><td>8 bytes</td><td><code>3.14</code>, <code>2.5e-3</code></td></tr>
+<tr><td><code>char</code></td><td>1 byte</td><td><code>'A'</code>, <code>'\\n'</code></td></tr>
+<tr><td><code>bool</code></td><td>1 byte</td><td><code>true</code>, <code>false</code></td></tr>
+<tr><td><code>string</code></td><td>~32 bytes header</td><td><code>"hello"</code></td></tr>
+</table></div>
+<h3 class="block"><span class="n">3</span>Control flow</h3>
+<pre class="code">if (score &gt;= 90)      { grade = 'A'; }
+else if (score &gt;= 80) { grade = 'B'; }
+else                  { grade = 'C'; }
+
+switch (choice) {
+    case 1: add();  break;
+    case 2: del();  break;
+    default:        break;
+}
+
+for (int i = 0; i &lt; n; i++) { ... }   // counting
+while (cin &gt;&gt; x)        { ... }     // until input ends
+do { ... } while (cond);              // runs at least once</pre>
+<h3 class="block"><span class="n">4</span>Functions</h3>
+<pre class="code">int add(int a, int b) { return a + b; }   // definition
+int add(int, int);                        // prototype
+void greet(string n) { cout &lt;&lt; "Hi " &lt;&lt; n; }  // no return
+inline int sq(int x) { return x * x; }    // hint to inline
+int sq(int x = 5);                        // default argument</pre>
+<h3 class="block"><span class="n">5</span>Arrays · strings · pointers</h3>
+<pre class="code">int a[5] = {1, 2, 3};          // rest are 0
+string s = "cat"; s.length(); s.substr(0, 2);
+int* p = &amp;x;    // p stores address of x
+*p = 10;        // write through pointer
+int&amp; r = x;     // r is another name for x
+int* arr = new int[n];  delete[] arr;   // heap array</pre>
+<h3 class="block"><span class="n">6</span>Class in one screen</h3>
+<pre class="code">class Student {
+private:                     // hidden data
+    string name;
+    double gpa;
+public:                      // interface
+    Student(string n, double g) : name(n), gpa(g) {}  // constructor
+    ~Student() {}                                      // destructor
+    string getName() const { return name; }            // getter
+    void setGpa(double g) { if (g &gt;= 0) gpa = g; }     // setter w/ check
+};                          // ← semicolon required!
+
+Student s("Ali", 3.5);       // stack object
+s.setGpa(3.8);
+Student* t = new Student("Bo", 3.1);
+t-&gt;setGpa(3.2);              // arrow = (*t).
+delete t;</pre>
+<h3 class="block"><span class="n">7</span>The 4 pillars</h3>
+<div class="tablewrap"><table class="ref">
+<tr><th>Pillar</th><th>Meaning</th><th>C++ tool</th></tr>
+<tr><td>Encapsulation</td><td>Bundle data + methods; hide internals</td><td><code>class</code>, <code>private</code>/<code>public</code>, getters/setters</td></tr>
+<tr><td>Abstraction</td><td>Expose only the essential interface</td><td>abstract classes, <code>virtual ... = 0</code></td></tr>
+<tr><td>Inheritance</td><td>Build new classes from existing ones</td><td><code>class D : public B</code></td></tr>
+<tr><td>Polymorphism</td><td>One call, many behaviours</td><td>virtual functions + base pointers/references</td></tr>
+</table></div>
+<h3 class="block"><span class="n">8</span>Inheritance &amp; polymorphism snippets</h3>
+<pre class="code">class Animal {
+public:
+    virtual void speak() { cout &lt;&lt; "..."; }
+    virtual ~Animal() {}               // virtual dtor!
+};
+class Dog : public Animal {
+public:
+    void speak() override { cout &lt;&lt; "Woof"; }
+};
+Animal* a = new Dog();
+a-&gt;speak();        // "Woof" — runtime polymorphism</pre>
+<h3 class="block"><span class="n">9</span>Operator overloading recipe</h3>
+<pre class="code">class Money {
+    int paise;
+public:
+    Money(int p = 0) : paise(p) {}
+    Money operator+(const Money&amp; o) const {
+        return Money(paise + o.paise);
+    }
+    friend ostream&amp; operator&lt;&lt;(ostream&amp; os, const Money&amp; m) {
+        return os &lt;&lt; "Rs." &lt;&lt; m.paise / 100;
+    }
+};</pre>
+<h3 class="block"><span class="n">10</span>Quick math &amp; helpers</h3>
+<pre class="code">#include &lt;cmath&gt;   // sqrt, pow, abs, floor, ceil
+#include &lt;algorithm&gt; // sort, min, max, reverse
+sort(a, a + n);          // array
+sort(v.begin(), v.end());// vector
+fixed &lt;&lt; setprecision(2) // 2 decimals (needs &lt;iomanip&gt;)</pre>
+</div>`};
+
+const MISTAKES = {html:`
+<div class="card"><div class="crumb">Reference</div><h2 class="page">Top Beginner Mistakes (and Fixes)</h2>
+<p>These are the errors that cost first-year students the most marks and debugging hours. Read one section per day during your revision slot — each fix takes seconds to learn.</p>
+
+<div class="mistake"><h4>1. Forgetting the semicolon after a class</h4>
+<p><code>class A { ... } ;</code> — the semicolon after the closing brace is required. Missing it produces baffling errors on the <em>next</em> line.</p></div>
+
+<div class="mistake"><h4>2. Using <code>=</code> instead of <code>==</code></h4>
+<p><code>if (x = 5)</code> assigns 5 to x and is always true. The compiler often only warns. Always read conditions aloud: "if x <em>equals</em>…".</p></div>
+
+<div class="mistake"><h4>3. Off-by-one loop bounds</h4>
+<p>An array of size 5 has valid indexes 0–4. <code>for (int i = 0; i &lt;= 5; i++)</code> reads one element past the end — undefined behaviour. Use <code>i &lt; n</code>.</p></div>
+
+<div class="mistake"><h4>4. Integer division</h4>
+<p><code>5 / 2</code> is <code>2</code>, not <code>2.5</code>. Cast first: <code>static_cast&lt;double&gt;(5) / 2</code>, or make at least one operand a double (<code>5.0 / 2</code>).</p></div>
+
+<div class="mistake"><h4>5. Comparing strings with <code>==</code> on C-strings</h4>
+<p>Use <code>std::string</code> where <code>==</code> works. With <code>char[]</code>, use <code>strcmp(a, b) == 0</code> instead.</p></div>
+
+<div class="mistake"><h4>6. Uninitialized variables</h4>
+<p><code>int sum;</code> holds garbage. Always initialise: <code>int sum = 0;</code>. A wrong total that "looks random" is usually this.</p></div>
+
+<div class="mistake"><h4>7. Missing <code>return</code> in a non-void function</h4>
+<p>Every path through an <code>int</code>-returning function must return an int. Compilers warn; exams mark it wrong.</p></div>
+
+<div class="mistake"><h4>8. Passing big objects by value</h4>
+<p><code>void f(string s)</code> copies the whole string. Pass by const reference: <code>void f(const string&amp; s)</code> — no copy, no accidental modification.</p></div>
+
+<div class="mistake"><h4>9. <code>delete</code> vs <code>delete[]</code></h4>
+<p><code>new int[10]</code> needs <code>delete[]</code>; <code>new int</code> needs <code>delete</code>. Mixing them is undefined behaviour. Every <code>new</code> needs exactly one matching delete.</p></div>
+
+<div class="mistake"><h4>10. Calling virtual functions through objects (slicing)</h4>
+<p><code>Animal a = Dog(); a.speak();</code> copies only the Animal part — you get the base behaviour. Polymorphism needs a pointer or reference: <code>Animal* a = new Dog();</code></p></div>
+
+<div class="mistake"><h4>11. Redeclaring default arguments</h4>
+<p>Write the default once — in the declaration, not the definition: <code>void f(int x = 3);</code> then <code>void f(int x) { ... }</code>. Both having <code>= 3</code> is an error.</p></div>
+
+<div class="mistake"><h4>12. Shadowing members in constructors</h4>
+<p>Inside <code>Student(string name) { name = name; }</code> both <code>name</code>s are the parameter. Use the initializer list: <code>Student(string name) : name(name) {}</code>.</p></div>
+
+<div class="fix"><h4>Debug ritual that fixes 80% of bugs</h4>
+<p>(1) Read the <em>first</em> compiler error, not the last. (2) Print your variables right before the crash line. (3) Check loop bounds and initial values first. (4) When a class misbehaves, check that the object was actually constructed and the method is <code>const</code>-correct. (5) Rubber-duck it: explain each line aloud; the bug usually reveals itself.</p></div>
+</div>`};
+
+/* ===================== STATE & PERSISTENCE ===================== */
+const STORE_KEY = "cppOopProgressV1";
+let progress = load();
+
+function load() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return { sessions: {} };
+}
+function save() { localStorage.setItem(STORE_KEY, JSON.stringify(progress)); }
+function sp(id) { // session progress record
+  if (!progress.sessions[id]) progress.sessions[id] = { lesson: false, tasks: [], quiz: null };
+  const p = progress.sessions[id];
+  if (!Array.isArray(p.tasks)) p.tasks = [];
+  return p;
+}
+function sById(id) { return SESSIONS.find(s => s.id === id); }
+
+function sessionDone(s) {
+  const p = progress.sessions[s.id];
+  if (!p) return false;
+  const tasksOk = s.practice.length > 0 && s.practice.every((_, i) => p.tasks[i]);
+  const quizOk = p.quiz && p.quiz.passed;
+  return !!(p.lesson && tasksOk && quizOk);
+}
+function sessionPct(s) {
+  const p = progress.sessions[s.id] || { lesson: false, tasks: [], quiz: null };
+  let u = 0, t = 3;
+  if (p.lesson) u++;
+  if (s.practice.length) { t += s.practice.length - 1; u += s.practice.filter((_, i) => p.tasks[i]).length; }
+  if (p.quiz && p.quiz.passed) u++;
+  return Math.round(100 * u / t);
+}
+function overallPct() {
+  if (!SESSIONS.length) return 0;
+  return Math.round(SESSIONS.reduce((a, s) => a + sessionPct(s), 0) / SESSIONS.length);
+}
+function weekPct(w) {
+  const list = SESSIONS.filter(s => s.week === w);
+  if (!list.length) return 0;
+  return Math.round(list.reduce((a, s) => a + sessionPct(s), 0) / list.length);
+}
+function refreshTopbar() {
+  const pct = overallPct();
+  document.getElementById("pbarPct").textContent = pct + "%";
+  document.getElementById("pbarFill").style.width = pct + "%";
+}
+
+/* ===================== NAV BUILD ===================== */
+function buildNav() {
+  const holder = document.getElementById("navWeeks");
+  const maxWeek = Math.max(...SESSIONS.map(s => s.week));
+  let html = "";
+  for (let w = 1; w <= maxWeek; w++) {
+    html += '<div class="navsec">Week ' + w + " · " + (weekMeta[w] ? weekMeta[w].short : "") + "</div>";
+    SESSIONS.filter(s => s.week === w).forEach(s => {
+      const done = sessionDone(s);
+      const started = !done && sessionPct(s) > 0;
+      const cls = done ? "done" : (started ? "part" : "");
+      html += '<a href="#/s/' + s.id + '" data-nav="s' + s.id + '"><span class="dot ' + cls + '"></span>' +
+        s.id + ". " + s.title + "</a>";
+    });
+  }
+  holder.innerHTML = html;
+}
+const weekMeta = {
+  1: { short: "Foundations", title: "Week 1 — C++ Foundations", desc: "From zero to writing, compiling and running real programs with variables, conditions and loops." },
+  2: { short: "Building Blocks", title: "Week 2 — Building Blocks", desc: "Functions, arrays, strings, pointers and references — the pre-OOP toolkit every class builds on." },
+  3: { short: "OOP Core", title: "Week 3 — OOP Core", desc: "Classes, objects, constructors, encapsulation and inheritance — the heart of your syllabus." },
+  4: { short: "Advanced OOP", title: "Week 4 — Advanced OOP", desc: "Polymorphism, overloading, abstraction and friend functions — plus a capstone review." }
+};
+
+/* ===================== VIEWS ===================== */
+const main = document.getElementById("main");
+
+function esc(t) { return t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+function viewHome() {
+  const pct = overallPct();
+  const doneCount = SESSIONS.filter(sessionDone).length;
+  const next = SESSIONS.find(s => !sessionDone(s)) || SESSIONS[SESSIONS.length - 1];
+  const maxWeek = Math.max(...SESSIONS.map(s => s.week));
+  let weeks = "";
+  for (let w = 1; w <= maxWeek; w++) {
+    const ws = SESSIONS.filter(s => s.week === w);
+    const meta = weekMeta[w];
+    weeks += '<div class="weekrow" onclick="location.hash=\'#/w/' + w + '\'">' +
+      '<div class="wnum">W' + w + '</div><div class="wi"><b>' + meta.title + '</b>' +
+      "<span>" + ws.length + " sessions · " + ws.map(s => s.id + ". " + s.title).slice(0, 2).join(" · ") + "…</span>" +
+      '<div class="mini-track"><div style="width:' + weekPct(w) + '%"></div></div></div>' +
+      '<div class="wpct">' + weekPct(w) + "%</div></div>";
+  }
+  main.innerHTML =
+    '<div class="card"><div class="crumb">Dashboard</div><h2 class="page">Your 4-Week C++ &amp; OOP Plan</h2>' +
+    "<p>Hello, future C++ developer! This app guides you from <b>never written code</b> to mastering the four pillars of OOP " +
+    "in 20 short sessions. Each session has a daily plan, a lesson with runnable code, practice tasks, a revision slot " +
+    "for older concepts, and an MCQ quiz you must pass (≥ 75%) to complete the session. Progress saves automatically.</p>" +
+    '<div class="stat-grid">' +
+    '<div class="stat"><div class="v">' + pct + '%</div><div class="l">Overall progress</div></div>' +
+    '<div class="stat"><div class="v">' + doneCount + "/" + SESSIONS.length + '</div><div class="l">Sessions completed</div></div>' +
+    '<div class="stat"><div class="v">4</div><div class="l">Weeks</div></div>' +
+    '<div class="stat"><div class="v">≥75%</div><div class="l">Quiz pass mark</div></div>' +
+    "</div>" +
+    '<div class="row"><a class="btn" href="#/s/' + next.id + '">' +
+    (doneCount === 0 ? "🚀 Start Session 1" : doneCount === SESSIONS.length ? "🏆 Review Session 20" : "▶️ Continue: Session " + next.id) +
+    "</a>" +
+    '<a class="btn ghost" href="#/cheat">📄 Open Cheat Sheet</a>' +
+    '<a class="btn ghost" href="#/mistakes">⚠️ Common Mistakes</a></div></div>' +
+    '<div class="card"><div class="crumb">Curriculum</div><h2 class="page">Weekly Overview</h2>' + weeks + "</div>";
+}
+
+function viewWeek(w) {
+  const meta = weekMeta[w] || { title: "Week " + w, desc: "" };
+  const ws = SESSIONS.filter(s => s.week === w);
+  let rows = ws.map(s => {
+    const done = sessionDone(s);
+    const started = !done && sessionPct(s) > 0;
+    return '<div class="weekrow" onclick="location.hash=\'#/s/' + s.id + '\'">' +
+      '<div class="wnum">' + s.id + '</div><div class="wi"><b>' + s.title + "</b>" +
+      "<span>" + (done ? "✅ Completed" : started ? "In progress · " + sessionPct(s) + "%" : "Not started") + "</span>" +
+      '<div class="mini-track"><div style="width:' + sessionPct(s) + '%"></div></div></div>' +
+      '<div class="wpct">' + sessionPct(s) + "%</div></div>";
+  }).join("");
+  main.innerHTML = '<div class="card"><div class="crumb">Week ' + w + '</div><h2 class="page">' + meta.title + "</h2>" +
+    "<p>" + meta.desc + "</p>" + rows +
+    '<div class="navbtns"><a class="btn ghost" href="#/w/' + Math.max(1, w - 1) + '">← Previous week</a>' +
+    '<a class="btn" href="#/w/' + Math.min(4, w + 1) + '">Next week →</a></div></div>';
+}
+
+function viewSession(id) {
+  const s = sById(id);
+  if (!s) { location.hash = "#/home"; return; }
+  const p = sp(id);
+  const prev = sById(id - 1), next = sById(id + 1);
+  let body = "";
+  s.concepts.forEach((c, i) => {
+    body += '<h3 class="block"><span class="n">' + (i + 1) + "</span>" + c.h + "</h3>" + c.body;
+  });
+  const tasks = s.practice.map((t, i) =>
+    '<label class="task' + (p.tasks[i] ? " done" : "") + '"><input type="checkbox" data-task="' + i + '"' +
+    (p.tasks[i] ? " checked" : "") + '><span class="t">' + t + "</span></label>").join("");
+  const quiz = s.quiz.map((q, qi) => {
+    const opts = q.opts.map((o, oi) =>
+      '<label class="opt" data-q="' + qi + '" data-o="' + oi + '"><input type="radio" name="q' + qi + '" value="' + oi + '">' +
+      "<span>" + esc(o) + "</span></label>").join("");
+    return '<div class="quiz-q" id="q' + qi + '"><div class="qh"><span class="qn">Q' + (qi + 1) + ".</span>" + esc(q.q) + "</div>" +
+      opts + '<div class="expl" id="ex' + qi + '">💡 ' + esc(q.exp) + "</div></div>";
+  }).join("");
+
+  main.innerHTML =
+    '<div class="card"><div class="crumb">Week ' + s.week + " · Session " + s.id + (sessionDone(s) ? " · ✅ Completed" : "") + '</div>' +
+    '<h2 class="page">' + s.id + ". " + s.title + "</h2>" +
+    '<div class="plan-box"><b>📅 Today\u2019s plan (60–90 min)</b><ul>' +
+    "<li><b>Learn</b> — " + s.plan.learn + "</li>" +
+    "<li><b>Practice</b> — " + s.practice.length + " coding tasks below</li>" +
+    "<li><b>Revise</b> — " + s.plan.revise + "</li>" +
+    "<li><b>Quiz</b> — " + s.quiz.length + " MCQs; score ≥ 75% to complete the session</li></ul></div>" +
+    '<div class="tag learn">Lesson</div>' + body +
+    '<div style="margin-top:1.25rem"><button class="btn' + (p.lesson ? " ok" : "") + '" id="lessonBtn">' +
+    (p.lesson ? "✓ Lesson marked complete" : "Mark lesson as read") + "</button></div>" +
+    '<div class="done-note" id="lessonDone">Lesson marked complete — nice! Now do the practice tasks.</div></div>' +
+
+    '<div class="card"><div class="tag prac">Practice</div><h2 class="page" style="font-size:1.3rem">Coding tasks</h2>' +
+    "<p>Write each program from scratch in your editor/compiler and run it. Tick a task only after its output is correct.</p>" +
+    '<div id="taskList">' + tasks + "</div>" +
+    '<div class="done-note" id="tasksDone">All tasks ticked 💪 — time for the quiz.</div></div>' +
+
+    '<div class="card"><div class="tag rev">Revision</div><h2 class="page" style="font-size:1.3rem">Revise before the quiz</h2>' +
+    "<p>" + s.plan.revision + "</p></div>" +
+
+    '<div class="card"><div class="crumb">Evaluate</div><h2 class="page" style="font-size:1.3rem">Session MCQ Quiz</h2>' +
+    "<p>Answer all " + s.quiz.length + " questions, then submit. Correct answers and explanations appear afterwards.</p>" +
+    quiz + '<div class="row"><button class="btn" id="quizBtn">Submit answers</button>' +
+    '<button class="btn ghost" id="quizReset">Reset quiz</button></div>' +
+    '<div class="score-box" id="scoreBox"></div></div>' +
+
+    '<div class="navbtns">' +
+    (prev ? '<a class="btn ghost" href="#/s/' + prev.id + '">← Session ' + prev.id + "</a>" : "<span></span>") +
+    (next ? '<a class="btn" href="#/s/' + next.id + '">Session ' + next.id + " →</a>" :
+      '<a class="btn" href="#/cheat">Finish → Cheat Sheet</a>') + "</div>";
+
+  // lesson button
+  const lb = document.getElementById("lessonBtn");
+  lb.addEventListener("click", () => {
+    p.lesson = !p.lesson; save(); refreshTopbar(); buildNav(); viewSession(id);
+    if (p.lesson) document.getElementById("lessonDone").classList.add("show");
+  });
+  if (p.lesson) document.getElementById("lessonDone").classList.add("show");
+
+  // tasks
+  document.querySelectorAll("#taskList input[data-task]").forEach(inp => {
+    inp.addEventListener("change", () => {
+      p.tasks[+inp.dataset.task] = inp.checked; save();
+      inp.closest(".task").classList.toggle("done", inp.checked);
+      refreshTopbar(); buildNav();
+      const all = s.practice.every((_, i) => p.tasks[i]);
+      document.getElementById("tasksDone").classList.toggle("show", all);
+    });
+  });
+  if (s.practice.length && s.practice.every((_, i) => p.tasks[i]))
+    document.getElementById("tasksDone").classList.add("show");
+
+  // quiz
+  const quizBtn = document.getElementById("quizBtn");
+  quizBtn.addEventListener("click", () => {
+    let score = 0, answered = 0;
+    s.quiz.forEach((q, qi) => {
+      const sel = document.querySelector('input[name="q' + qi + '"]:checked');
+      if (sel) answered++;
+      document.querySelectorAll('.opt[data-q="' + qi + '"]').forEach(lbl => {
+        const oi = +lbl.dataset.o;
+        lbl.classList.add("locked");
+        if (oi === q.a) lbl.classList.add("correct");
+        if (sel && +sel.value === oi && oi !== q.a) lbl.classList.add("wrong");
+      });
+      document.getElementById("ex" + qi).classList.add("show");
+      if (sel && +sel.value === q.a) score++;
+    });
+    const pass = score / s.quiz.length >= 0.75;
+    const sb = document.getElementById("scoreBox");
+    sb.className = "score-box show " + (pass ? "pass" : "fail");
+    sb.textContent = "Score: " + score + "/" + s.quiz.length + " (" + Math.round(100 * score / s.quiz.length) + "%) — " +
+      (pass ? "Passed! 🎉" : "Below 75% — review the explanations and retake.");
+    if (pass) {
+      p.quiz = { done: true, passed: true, score: score, total: s.quiz.length };
+    } else {
+      p.quiz = { done: true, passed: false, score: score, total: s.quiz.length };
+    }
+    save(); refreshTopbar(); buildNav();
+  });
+  document.getElementById("quizReset").addEventListener("click", () => { viewSession(id); });
+
+  // restore prior quiz state visually if passed
+  if (p.quiz && p.quiz.passed) {
+    const sb = document.getElementById("scoreBox");
+    sb.className = "score-box show pass";
+    sb.textContent = "Last attempt: " + p.quiz.score + "/" + p.quiz.total + " — Passed ✅";
+  }
+}
+
+function route() {
+  const h = location.hash || "#/home";
+  let m;
+  closeNav();
+  document.querySelectorAll("nav.sidebar a").forEach(a => a.classList.remove("active"));
+  if ((m = h.match(/^#\/s\/(\d+)$/))) {
+    viewSession(+m[1]);
+    const a = document.querySelector('a[data-nav="s' + m[1] + '"]'); if (a) a.classList.add("active");
+  } else if ((m = h.match(/^#\/w\/(\d+)$/))) {
+    viewWeek(+m[1]);
+  } else if (h === "#/cheat") {
+    main.innerHTML = CHEAT.html;
+    document.querySelector('a[data-nav="cheat"]').classList.add("active");
+  } else if (h === "#/mistakes") {
+    main.innerHTML = MISTAKES.html;
+    document.querySelector('a[data-nav="mistakes"]').classList.add("active");
+  } else {
+    viewHome();
+    document.querySelector('a[data-nav="home"]').classList.add("active");
+  }
+  refreshTopbar();
+  window.scrollTo(0, 0);
+}
+
+/* mobile nav */
+const sidebar = document.getElementById("sidebar"), overlay = document.getElementById("overlay");
+function closeNav() { sidebar.classList.remove("open"); overlay.classList.remove("show"); }
+document.getElementById("menuBtn").addEventListener("click", () => {
+  sidebar.classList.toggle("open"); overlay.classList.toggle("show");
+});
+overlay.addEventListener("click", closeNav);
+sidebar.addEventListener("click", e => { if (e.target.closest("a")) closeNav(); });
+
+window.addEventListener("hashchange", route);
+buildNav();
+route();
+</script>
+</body>
+</html>
